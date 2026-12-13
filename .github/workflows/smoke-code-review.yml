@@ -1,0 +1,34 @@
+name: Smoke Code AI PR Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created]
+
+jobs:
+  smoke-code-review:
+    if: |
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request && (contains(github.event.comment.body, '/smoke') || contains(github.event.comment.body, '@smoke-code')))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: shubhransh-gupta/SmokeCode@v3
+        with:
+          mode: 'pr'
+          api-key: ${{ secrets.GEMINI_API_KEY }}
+          github-token: ${{ github.token }}
+          app-id: ${{ secrets.SMOKECODE_APP_ID }}
+          app-private-key: ${{ secrets.SMOKECODE_APP_PRIVATE_KEY }}
+          provider: 'gemini'
+          deep: 'true'
+          test-command: 'npm test'
