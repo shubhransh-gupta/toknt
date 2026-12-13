@@ -130,7 +130,36 @@ export function classifyContextItem(
     }
   }
 
+  if (item.type === 'tool_output' && !item.metadata?.isDuplicate) {
+    const lines = item.content.split('\n').length;
+    const isJson = item.content.trim().startsWith('{') || item.content.trim().startsWith('[');
+    if ((isJson && item.content.length > 1200) || lines > 60) {
+      if (mode === 'balanced' || mode === 'aggressive') {
+        return {
+          level: 'RECOVERABLE',
+          compressible: true,
+          reason: `Large tool output (${lines} lines)`,
+        };
+      }
+    }
+    if (((isJson && item.content.length > 600) || lines > 30) && mode === 'aggressive') {
+      return {
+        level: 'RECOVERABLE',
+        compressible: true,
+        reason: `Tool output (${lines} lines) — aggressive mode`,
+      };
+    }
+  }
+
   if (item.type === 'documentation' || item.type === 'log') {
+    const lines = item.content.split('\n').length;
+    if (lines > 60 && mode === 'balanced') {
+      return {
+        level: 'RECOVERABLE',
+        compressible: true,
+        reason: `Large ${item.type} (${lines} lines)`,
+      };
+    }
     if (mode === 'aggressive') {
       return {
         level: 'STALE',

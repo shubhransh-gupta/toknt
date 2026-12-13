@@ -37,6 +37,12 @@ export async function detectAgents(): Promise<DetectedAgent[]> {
       installed: await exists(join(homedir(), '.windsurf')) || await exists(join(homedir(), '.codeium', 'windsurf')),
       configPath: join(homedir(), '.windsurf'),
     },
+    {
+      name: 'Antigravity',
+      id: 'antigravity',
+      installed: await exists(join(homedir(), '.gemini', 'antigravity')),
+      configPath: join(homedir(), '.gemini', 'antigravity'),
+    },
   ];
   return agents;
 }

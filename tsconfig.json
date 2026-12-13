@@ -5,6 +5,7 @@
     { "path": "packages/tokenizer" },
     { "path": "packages/core" },
     { "path": "packages/optimizer" },
+    { "path": "packages/proxy" },
     { "path": "packages/benchmark" },
     { "path": "packages/adapters" },
     { "path": "apps/cli" },

@@ -1,0 +1,282 @@
+import { TokntEngine, detectContextType } from '@toknt/core';
+import { estimateTokens } from '@toknt/tokenizer';
+
+export interface PayloadOptimizationSummary {
+  body: unknown;
+  originalTokens: number;
+  optimizedTokens: number;
+  savedTokens: number;
+  compressedItems: number;
+  strategies: string[];
+}
+
+interface ToolUseMeta {
+  name: string;
+  path?: string;
+}
+
+function extractPathFromInput(input: unknown): string | undefined {
+  if (!input || typeof input !== 'object') return undefined;
+  const obj = input as Record<string, unknown>;
+  for (const key of ['file_path', 'path', 'target_file', 'filename', 'uri']) {
+    if (typeof obj[key] === 'string' && obj[key]) return obj[key] as string;
+  }
+  return undefined;
+}
+
+export async function optimizeAnthropicPayload(
+  payload: Record<string, unknown>,
+  engine: TokntEngine
+): Promise<PayloadOptimizationSummary> {
+  if (!Array.isArray(payload.messages)) {
+    return { body: payload, originalTokens: 0, optimizedTokens: 0, savedTokens: 0, compressedItems: 0, strategies: [] };
+  }
+
+  const toolUseMap = new Map<string, ToolUseMeta>();
+  for (const msg of payload.messages) {
+    if (!msg || typeof msg !== 'object') continue;
+    const content = (msg as Record<string, unknown>).content;
+    if (!Array.isArray(content)) continue;
+    for (const block of content) {
+      if (block && typeof block === 'object' && (block as Record<string, unknown>).type === 'tool_use') {
+        const b = block as Record<string, unknown>;
+        if (typeof b.id === 'string' && typeof b.name === 'string') {
+          toolUseMap.set(b.id, {
+            name: b.name,
+            path: extractPathFromInput(b.input),
+          });
+        }
+      }
+    }
+  }
+
+  let originalTokens = 0;
+  let optimizedTokens = 0;
+  let compressedItems = 0;
+  const strategies = new Set<string>();
+
+  const clonedMessages: unknown[] = [];
+  for (const msg of payload.messages) {
+    if (!msg || typeof msg !== 'object') {
+      clonedMessages.push(msg);
+      continue;
+    }
+    const m = msg as Record<string, unknown>;
+    if (!Array.isArray(m.content)) {
+      clonedMessages.push(msg);
+      continue;
+    }
+
+    const newContent: unknown[] = [];
+    for (const block of m.content) {
+      if (!block || typeof block !== 'object') {
+        newContent.push(block);
+        continue;
+      }
+      const b = block as Record<string, unknown>;
+      if (b.type !== 'tool_result') {
+        newContent.push(block);
+        continue;
+      }
+
+      const toolUseId = typeof b.tool_use_id === 'string' ? b.tool_use_id : '';
+      const meta = toolUseMap.get(toolUseId) ?? { name: 'tool_result' };
+
+      if (typeof b.content === 'string') {
+        const orig = estimateTokens(b.content).tokens;
+        originalTokens += orig;
+        const ctxType = detectContextType(meta.name, b.content, meta.path ? { path: meta.path } : undefined);
+        const res = await engine.processContextItem({
+          id: `proxy-${toolUseId || Date.now()}`,
+          type: ctxType,
+          content: b.content,
+          path: meta.path,
+          toolName: meta.name,
+        });
+        const opt = estimateTokens(res.content).tokens;
+        optimizedTokens += opt;
+        if (res.optimized) {
+          compressedItems += 1;
+          if (res.strategy) strategies.add(res.strategy);
+          newContent.push({ ...b, content: res.content });
+        } else {
+          newContent.push(block);
+        }
+        continue;
+      }
+
+      if (Array.isArray(b.content)) {
+        const newInner: unknown[] = [];
+        for (const sub of b.content) {
+          if (!sub || typeof sub !== 'object') {
+            newInner.push(sub);
+            continue;
+          }
+          const s = sub as Record<string, unknown>;
+          if (s.type !== 'text' || typeof s.text !== 'string') {
+            newInner.push(sub);
+            continue;
+          }
+
+          const orig = estimateTokens(s.text).tokens;
+          originalTokens += orig;
+          const ctxType = detectContextType(meta.name, s.text, meta.path ? { path: meta.path } : undefined);
+          const res = await engine.processContextItem({
+            id: `proxy-${toolUseId || Date.now()}`,
+            type: ctxType,
+            content: s.text,
+            path: meta.path,
+            toolName: meta.name,
+          });
+          const opt = estimateTokens(res.content).tokens;
+          optimizedTokens += opt;
+          if (res.optimized) {
+            compressedItems += 1;
+            if (res.strategy) strategies.add(res.strategy);
+            newInner.push({ ...s, text: res.content });
+          } else {
+            newInner.push(sub);
+          }
+        }
+        newContent.push({ ...b, content: newInner });
+        continue;
+      }
+
+      newContent.push(block);
+    }
+
+    clonedMessages.push({ ...m, content: newContent });
+  }
+
+  return {
+    body: { ...payload, messages: clonedMessages },
+    originalTokens,
+    optimizedTokens,
+    savedTokens: Math.max(0, originalTokens - optimizedTokens),
+    compressedItems,
+    strategies: [...strategies],
+  };
+}
+
+export async function optimizeOpenAIPayload(
+  payload: Record<string, unknown>,
+  engine: TokntEngine
+): Promise<PayloadOptimizationSummary> {
+  let originalTokens = 0;
+  let optimizedTokens = 0;
+  let compressedItems = 0;
+  const strategies = new Set<string>();
+
+  if (Array.isArray(payload.messages)) {
+    const toolCallMap = new Map<string, ToolUseMeta>();
+    for (const msg of payload.messages) {
+      if (!msg || typeof msg !== 'object') continue;
+      const m = msg as Record<string, unknown>;
+      if (Array.isArray(m.tool_calls)) {
+        for (const tc of m.tool_calls) {
+          if (!tc || typeof tc !== 'object') continue;
+          const call = tc as Record<string, unknown>;
+          const fn = call.function as Record<string, unknown> | undefined;
+          if (typeof call.id === 'string' && fn && typeof fn.name === 'string') {
+            let parsedArgs: unknown;
+            if (typeof fn.arguments === 'string') {
+              try {
+                parsedArgs = JSON.parse(fn.arguments);
+              } catch {
+                // ignore
+              }
+            }
+            toolCallMap.set(call.id, {
+              name: fn.name,
+              path: extractPathFromInput(parsedArgs),
+            });
+          }
+        }
+      }
+    }
+
+    const clonedMessages: unknown[] = [];
+    for (const msg of payload.messages) {
+      if (!msg || typeof msg !== 'object') {
+        clonedMessages.push(msg);
+        continue;
+      }
+      const m = msg as Record<string, unknown>;
+      if (m.role !== 'tool' || typeof m.content !== 'string') {
+        clonedMessages.push(msg);
+        continue;
+      }
+
+      const callId = typeof m.tool_call_id === 'string' ? m.tool_call_id : '';
+      const meta = toolCallMap.get(callId) ?? { name: typeof m.name === 'string' ? m.name : 'tool' };
+
+      const orig = estimateTokens(m.content).tokens;
+      originalTokens += orig;
+      const ctxType = detectContextType(meta.name, m.content, meta.path ? { path: meta.path } : undefined);
+      const res = await engine.processContextItem({
+        id: `proxy-${callId || Date.now()}`,
+        type: ctxType,
+        content: m.content,
+        path: meta.path,
+        toolName: meta.name,
+      });
+      const opt = estimateTokens(res.content).tokens;
+      optimizedTokens += opt;
+      if (res.optimized) {
+        compressedItems += 1;
+        if (res.strategy) strategies.add(res.strategy);
+        clonedMessages.push({ ...m, content: res.content });
+      } else {
+        clonedMessages.push(msg);
+      }
+    }
+
+    return {
+      body: { ...payload, messages: clonedMessages },
+      originalTokens,
+      optimizedTokens,
+      savedTokens: Math.max(0, originalTokens - optimizedTokens),
+      compressedItems,
+      strategies: [...strategies],
+    };
+  }
+
+  if (Array.isArray(payload.input)) {
+    const clonedInput = await Promise.all(
+      payload.input.map(async (item) => {
+        if (!item || typeof item !== 'object') return item;
+        const it = item as Record<string, unknown>;
+        if (it.type !== 'function_call_output' || typeof it.output !== 'string') return item;
+
+        const orig = estimateTokens(it.output).tokens;
+        originalTokens += orig;
+        const ctxType = detectContextType('tool_output', it.output);
+        const res = await engine.processContextItem({
+          id: `proxy-${String(it.call_id ?? Date.now())}`,
+          type: ctxType,
+          content: it.output,
+          toolName: 'function_call_output',
+        });
+        const opt = estimateTokens(res.content).tokens;
+        optimizedTokens += opt;
+        if (res.optimized) {
+          compressedItems += 1;
+          if (res.strategy) strategies.add(res.strategy);
+          return { ...it, output: res.content };
+        }
+        return item;
+      })
+    );
+
+    return {
+      body: { ...payload, input: clonedInput },
+      originalTokens,
+      optimizedTokens,
+      savedTokens: Math.max(0, originalTokens - optimizedTokens),
+      compressedItems,
+      strategies: [...strategies],
+    };
+  }
+
+  return { body: payload, originalTokens: 0, optimizedTokens: 0, savedTokens: 0, compressedItems: 0, strategies: [] };
+}

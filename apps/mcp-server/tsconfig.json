@@ -7,6 +7,8 @@
   "include": ["src/**/*"],
   "references": [
     { "path": "../../packages/cache" },
-    { "path": "../../packages/core" }
+    { "path": "../../packages/core" },
+    { "path": "../../packages/optimizer" },
+    { "path": "../../packages/tokenizer" }
   ]
 }

@@ -1,5 +1,13 @@
 import { createHash } from 'node:crypto';
 import type { LocalCache } from '@toknt/cache';
+import {
+  detectTestRunner,
+  summarizeByRunner,
+  parseDirectoryPaths,
+  compressJsonPayload,
+  compressLogOutput,
+  compressCodeSkeleton,
+} from '@toknt/optimizer';
 import type { OptimizationMode } from './classifier.js';
 import type { ContextItem, ContextItemType } from './classifier.js';
 import { classifyContextItem } from './classifier.js';
@@ -112,6 +120,14 @@ export class TokntEngine {
       return this.compressDirectoryListing(item);
     }
 
+    if (item.type === 'tool_output') {
+      return this.compressToolOutput(item);
+    }
+
+    if (item.type === 'log' || item.type === 'documentation') {
+      return this.compressLogOrDoc(item);
+    }
+
     return {
       content: redactSecrets(item.content),
       optimized: false,
@@ -125,22 +141,19 @@ export class TokntEngine {
     const path = item.path ?? 'unknown';
     const entry = await this.cache.store('file', item.content, { path, lines: lines.length }, path);
     const uri = this.cache.makeUri('file', entry.id);
-    const head = lines.slice(0, 40).join('\n');
-    const tail = lines.length > 60 ? lines.slice(-20).join('\n') : '';
+    const skeleton = compressCodeSkeleton(item.content);
     const compressed = `[LARGE FILE — ${path}]
-${lines.length} lines · full content stored locally.
+${lines.length} lines · full content stored locally (${skeleton.usedSkeleton ? 'AST-lite skeleton' : 'head/tail'}).
 Reference: ${uri}
 
---- head ---
-${head}
-${tail ? `\n--- tail ---\n${tail}` : ''}`;
+${skeleton.compressed}`;
 
     return {
       content: compressed.trim(),
       optimized: true,
-      strategy: 'large_file',
+      strategy: skeleton.usedSkeleton ? 'code_skeleton' : 'large_file',
       recallUri: uri,
-      safetyConfidence: 0.8,
+      safetyConfidence: 0.85,
     };
   }
 
@@ -192,15 +205,18 @@ Reference: ${uri}`;
   }
 
   private async compressTerminalOutput(item: ContextItem): Promise<OptimizationResult> {
-    const summary = parseTerminalOutput(item.content);
+    const runner = detectTestRunner(item.content);
+    const summary = summarizeByRunner(item.content);
     const entry = await this.cache.store('output', item.content, {
-      lines: item.content.split('\n').length,
+      lines: summary.lineCount,
+      runner,
     });
     const uri = this.cache.makeUri('output', entry.id);
 
-    const compressed = `TEST RESULT
+    const summaryText = `${summary.totalTests.toLocaleString()} tests\n${summary.passed.toLocaleString()} passed\n${summary.failed.toLocaleString()} failed`;
+    const compressed = `TEST RESULT (${runner})
 
-${summary.summary}
+${summaryText}
 
 ${summary.failures.length > 0 ? 'FAILURES\n\n' + summary.failures.map((f) => `❌ ${f}`).join('\n') : ''}
 
@@ -217,7 +233,7 @@ Reference: ${uri}`;
   }
 
   private async compressDirectoryListing(item: ContextItem): Promise<OptimizationResult> {
-    const structure = parseDirectoryListing(item.content);
+    const structure = parseDirectoryPaths(item.content.split('\n'));
     const entry = await this.cache.store('directory', item.content, {
       totalFiles: structure.totalFiles,
     });
@@ -242,6 +258,62 @@ Reference: ${uri}`;
     };
   }
 
+  private async compressToolOutput(item: ContextItem): Promise<OptimizationResult> {
+    const jsonResult = compressJsonPayload(item.content);
+    if (jsonResult) {
+      const entry = await this.cache.store('tool', item.content, { toolName: item.toolName, format: 'json' });
+      const uri = this.cache.makeUri('tool', entry.id);
+      return {
+        content: `[COMPRESSED JSON — ${item.toolName ?? 'tool'}]\nFull payload: ${uri}\n\n${jsonResult.compressed}`,
+        optimized: true,
+        strategy: 'json_compaction',
+        recallUri: uri,
+        safetyConfidence: 0.9,
+      };
+    }
+
+    const logResult = compressLogOutput(item.content);
+    if (logResult.dedupedCount > 0 && logResult.compressed.length < item.content.length * 0.85) {
+      const entry = await this.cache.store('tool', item.content, { toolName: item.toolName, format: 'log' });
+      const uri = this.cache.makeUri('tool', entry.id);
+      return {
+        content: `[COMPRESSED TOOL OUTPUT — ${item.toolName ?? 'tool'} · ${logResult.totalLines}→${logResult.keptLines} lines]\nReference: ${uri}\n\n${logResult.compressed}`,
+        optimized: true,
+        strategy: 'log_dedup',
+        recallUri: uri,
+        safetyConfidence: 0.85,
+      };
+    }
+
+    return {
+      content: redactSecrets(item.content),
+      optimized: false,
+      safetyConfidence: 0,
+      passthroughReason: 'No applicable optimizer',
+    };
+  }
+
+  private async compressLogOrDoc(item: ContextItem): Promise<OptimizationResult> {
+    const logResult = compressLogOutput(item.content);
+    if (logResult.compressed.length >= item.content.length * 0.9) {
+      return {
+        content: redactSecrets(item.content),
+        optimized: false,
+        safetyConfidence: 0,
+        passthroughReason: 'No meaningful reduction',
+      };
+    }
+    const entry = await this.cache.store('output', item.content, { type: item.type });
+    const uri = this.cache.makeUri('output', entry.id);
+    return {
+      content: `[COMPRESSED ${item.type.toUpperCase()} — ${logResult.totalLines}→${logResult.keptLines} lines]\nReference: ${uri}\n\n${logResult.compressed}`,
+      optimized: true,
+      strategy: 'log_dedup',
+      recallUri: uri,
+      safetyConfidence: 0.85,
+    };
+  }
+
   async recall(uri: string): Promise<string | null> {
     const entry = await this.cache.recall(uri);
     if (!entry) return null;
@@ -256,50 +328,6 @@ Reference: ${uri}`;
   private hashContent(content: string): string {
     return createHash('sha256').update(content).digest('hex').slice(0, 16);
   }
-}
-
-function parseTerminalOutput(content: string): { summary: string; failures: string[] } {
-  const lines = content.split('\n');
-  const failures: string[] = [];
-
-  const passMatch = content.match(/(\d+)\s+pass/i);
-  const failMatch = content.match(/(\d+)\s+fail/i);
-  const testMatch = content.match(/(\d+)\s+test/i);
-
-  const total = testMatch ? parseInt(testMatch[1], 10) : lines.length;
-  const passed = passMatch ? parseInt(passMatch[1], 10) : 0;
-  const failed = failMatch ? parseInt(failMatch[1], 10) : 0;
-
-  for (const line of lines) {
-    if (/FAIL|✗|❌|failed|error/i.test(line) && line.trim().length > 0) {
-      const cleaned = line.replace(/\x1b\[[0-9;]*m/g, '').trim();
-      if (cleaned.length < 200) failures.push(cleaned);
-    }
-  }
-
-  const summary = `${total.toLocaleString()} tests\n${passed.toLocaleString()} passed\n${failed.toLocaleString()} failed`;
-
-  return { summary, failures: failures.slice(0, 10) };
-}
-
-function parseDirectoryListing(content: string): { tree: string; totalFiles: number } {
-  const lines = content.split('\n').filter((l) => l.trim());
-  const dirs = new Map<string, number>();
-
-  for (const line of lines) {
-    const parts = line.replace(/^\.\//, '').split('/');
-    if (parts.length > 0) {
-      const topDir = parts[0];
-      dirs.set(topDir, (dirs.get(topDir) ?? 0) + 1);
-    }
-  }
-
-  const sorted = [...dirs.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
-  const tree = sorted
-    .map(([dir, count]) => `${dir}/          ${count.toLocaleString()} files`)
-    .join('\n');
-
-  return { tree, totalFiles: lines.length };
 }
 
 export function detectContextType(

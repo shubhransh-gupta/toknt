@@ -10,7 +10,13 @@
     { "path": "../../packages/benchmark" },
     { "path": "../../packages/cache" },
     { "path": "../../packages/core" },
+    { "path": "../../packages/optimizer" },
+    { "path": "../../packages/proxy" },
     { "path": "../../packages/tokenizer" },
-    { "path": "../../integrations/cursor" }
+    { "path": "../../integrations/antigravity" },
+    { "path": "../../integrations/claude" },
+    { "path": "../../integrations/codex" },
+    { "path": "../../integrations/cursor" },
+    { "path": "../../integrations/windsurf" }
   ]
 }

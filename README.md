@@ -4,7 +4,9 @@
 
 # Cut the token waste.<br/>Keep the intelligence.
 
-**Local-first token optimization for Claude Code · Cursor · Codex · Windsurf · VS Code**
+**Local-first token optimization for Claude Code · Cursor · Antigravity · Codex · Windsurf**
+
+> **v2.0 Architecture:** Real-time Anthropic & OpenAI HTTP Proxy (`toknt proxy` / `toknt wrap`), AST-lite Codebase Knowledge Graph (`toknt index` / `toknt_map`), Native Agent Hooks + MCP Server, and Live Local Observatory (`toknt dashboard`).
 
 <br/>
 
@@ -68,32 +70,35 @@ git clone https://github.com/shubhransh-gupta/toknt.git
 cd toknt && npm install && npm run build
 ```
 
-### 2. Connect your agent
+### 2. Connect your agent (Hooks + MCP)
 
 ```bash
-npx toknt install cursor   # or claude, codex, windsurf
-npx toknt status
-npx toknt doctor
-```
-
-### 3. Set optimization mode
-
-```bash
+npx toknt install claude      # or cursor, antigravity, codex, windsurf, all
 npx toknt config set mode balanced
+npx toknt index .             # build local AST-lite codebase knowledge graph
 ```
 
-### 4. Code normally
+### 3. Run with real-time HTTP proxy compression (Recommended)
 
-Open Cursor, Claude Code, or Codex — Tokn't compresses tool output automatically via hooks.
+Intercepts Anthropic (`/v1/messages`) and OpenAI (`/v1/chat/completions`, `/v1/responses`) tool outputs & multi-turn duplicate reads before they reach the model, and records verified upstream `input_tokens` / `prompt_tokens`:
 
-### 5. Track savings
+```bash
+# Option A: Wrap any CLI agent directly (prints verified savings on exit)
+npx toknt wrap -- claude
+npx toknt wrap -- codex
+
+# Option B: Run persistent local proxy
+npx toknt proxy --port 8787
+export ANTHROPIC_BASE_URL=http://127.0.0.1:8787
+export OPENAI_BASE_URL=http://127.0.0.1:8787/v1
+```
+
+### 4. View real-time telemetry
 
 ```bash
 npx toknt stats
-npx toknt benchmark --mode balanced --export run.json
+npx toknt dashboard           # live Observatory at http://127.0.0.1:4173
 ```
-
-Import `run.json` in the [Observatory](https://shubhransh-gupta.github.io/toknt/) to visualize results.
 
 ### 6. Recall when needed
 

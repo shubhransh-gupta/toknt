@@ -1,7 +1,11 @@
-import { writeFile, mkdir, readFile } from 'node:fs/promises';
+import { writeFile, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
+import { AntigravityAdapter } from '@toknt/integration-antigravity';
+import { ClaudeAdapter } from '@toknt/integration-claude';
+import { CodexAdapter } from '@toknt/integration-codex';
 import { CursorAdapter } from '@toknt/integration-cursor';
+import { WindsurfAdapter } from '@toknt/integration-windsurf';
 import { detectAgents, printBanner, getCache } from '../utils.js';
 
 export async function installCommand(): Promise<void> {
@@ -50,14 +54,15 @@ export async function installAgentCommand(agent: string): Promise<void> {
 }
 
 async function installAgent(agentId: string): Promise<void> {
-  const valid = ['claude', 'cursor', 'codex', 'windsurf', 'all'];
+  const valid = ['claude', 'cursor', 'codex', 'windsurf', 'antigravity', 'all'];
   if (!valid.includes(agentId)) {
     console.error(`Unknown agent: ${agentId}`);
-    console.error('Supported: claude, cursor, codex, windsurf, all');
+    console.error('Supported: claude, cursor, codex, windsurf, antigravity, all');
     process.exit(1);
   }
 
-  const agents = agentId === 'all' ? ['claude', 'cursor', 'codex', 'windsurf'] : [agentId];
+  const agents =
+    agentId === 'all' ? ['claude', 'cursor', 'codex', 'windsurf', 'antigravity'] : [agentId];
 
   for (const id of agents) {
     if (id === 'cursor') {
@@ -70,33 +75,48 @@ async function installAgent(agentId: string): Promise<void> {
         const existing = JSON.parse(await readFile(configPath, 'utf-8'));
         await writeFile(
           configPath,
-          JSON.stringify({ ...existing, mode, provider: 'toknt', version: '1.0.0' }, null, 2)
+          JSON.stringify({ ...existing, mode, provider: 'toknt', version: '2.0.0' }, null, 2)
         );
       } catch {
         // adapter.install already wrote toknt.json
       }
-      console.log(`  → Configured ${id} integration`);
+      console.log(`  → Configured ${id} integration (hooks + MCP)`);
       console.log(`     Hooks: ${join(homedir(), '.cursor', 'hooks.json')}`);
-      console.log(`     Plugin: ${join(homedir(), '.cursor', 'plugins', 'toknt')}`);
+      console.log(`     MCP:   ${join(homedir(), '.cursor', 'mcp.json')}`);
       continue;
     }
 
-    const hookDir = getHookDir(id);
-    await mkdir(hookDir, { recursive: true });
-    const { mode } = await getCache().getConfig();
+    if (id === 'claude') {
+      const adapter = new ClaudeAdapter();
+      await adapter.install();
+      console.log(`  → Configured claude integration (hooks + MCP)`);
+      console.log(`     Settings: ${join(homedir(), '.claude', 'settings.json')}`);
+      console.log(`     MCP:      ${join(homedir(), '.claude.json')}`);
+      continue;
+    }
 
-    const hookConfig = {
-      version: '1.0.0',
-      provider: 'toknt',
-      mode,
-      hooks: {
-        beforeToolCall: true,
-        afterToolCall: true,
-      },
-    };
+    if (id === 'codex') {
+      const adapter = new CodexAdapter();
+      await adapter.install();
+      console.log(`  → Configured codex integration (MCP + proxy ready)`);
+      console.log(`     Config: ${join(homedir(), '.codex', 'config.toml')}`);
+      continue;
+    }
 
-    await writeFile(join(hookDir, 'toknt.json'), JSON.stringify(hookConfig, null, 2));
-    console.log(`  → Configured ${id} integration at ${hookDir}`);
+    if (id === 'windsurf') {
+      const adapter = new WindsurfAdapter();
+      await adapter.install();
+      console.log(`  → Configured windsurf integration (MCP)`);
+      continue;
+    }
+
+    if (id === 'antigravity') {
+      const adapter = new AntigravityAdapter();
+      await adapter.install();
+      console.log(`  → Configured antigravity integration (MCP)`);
+      console.log(`     MCP: ${join(homedir(), '.gemini', 'antigravity', 'mcp_config.json')}`);
+      continue;
+    }
   }
 }
 

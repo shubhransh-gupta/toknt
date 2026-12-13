@@ -16,7 +16,9 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",
     "@toknt/cache": "*",
-    "@toknt/core": "*"
+    "@toknt/core": "*",
+    "@toknt/optimizer": "*",
+    "@toknt/tokenizer": "*"
   },
   "license": "MIT",
   "files": ["dist"]

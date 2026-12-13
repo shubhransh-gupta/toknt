@@ -13,6 +13,10 @@ import { recallCommand } from './commands/recall.js';
 import { registerConfigCommands } from './commands/config.js';
 import { watchCommand } from './commands/watch.js';
 import { mcpCommand, mcpInstallCommand } from './commands/mcp.js';
+import { proxyCommand, wrapCommand } from './commands/proxy.js';
+import { indexCommand } from './commands/index-graph.js';
+import { dashboardCommand } from './commands/dashboard.js';
+import { auditCommand } from './commands/audit-bloat.js';
 
 const program = new Command();
 
@@ -23,7 +27,7 @@ program
 
 program
   .command('install [agent]')
-  .description('Install Tokn\'t integrations (claude, cursor, codex, or all)')
+  .description('Install Tokn\'t integrations (claude, cursor, codex, windsurf, antigravity, or all)')
   .action(async (agent?: string) => {
     if (agent) {
       await installAgentCommand(agent);
@@ -87,5 +91,38 @@ mcpCmd
   .action(async (options: { global?: boolean }) => {
     await mcpInstallCommand(options);
   });
+
+program
+  .command('proxy')
+  .description('Start local Anthropic & OpenAI HTTP proxy for real-time token compression')
+  .option('-p, --port <port>', 'Port to listen on', '8787')
+  .option('-m, --mode <mode>', 'Optimization mode (safe, balanced, aggressive)')
+  .option('--anthropic-target <url>', 'Upstream Anthropic API base URL')
+  .option('--openai-target <url>', 'Upstream OpenAI API base URL')
+  .action(proxyCommand);
+
+program
+  .command('wrap <cmd...>')
+  .description('Run an AI agent (claude, codex, aider) through an ephemeral Tokn\'t proxy and print verified savings')
+  .option('-m, --mode <mode>', 'Optimization mode (safe, balanced, aggressive)')
+  .action((cmd: string[], options: { mode?: string }) => wrapCommand(cmd, options));
+
+program
+  .command('index [path]')
+  .description('Build or query the local AST-lite codebase knowledge graph')
+  .option('-q, --query <query>', 'Query symbols, files, or dependencies')
+  .action((path: string | undefined, options: { query?: string }) => indexCommand(path, options));
+
+program
+  .command('dashboard')
+  .description('Launch the live local Observatory dashboard backed by ~/.toknt telemetry')
+  .option('-p, --port <port>', 'Port to listen on', '4173')
+  .action(dashboardCommand);
+
+program
+  .command('audit [path]')
+  .description('Audit codebase for orphan files, tiny wrappers, and oversized files')
+  .option('--json', 'Output JSON')
+  .action((path: string | undefined, options: { json?: boolean }) => auditCommand(path, options));
 
 program.parse();
