@@ -38,7 +38,8 @@ export async function installCommand(): Promise<void> {
 
   console.log('\n✓ Tokn\'t installed successfully.');
   console.log(`  Cache: ${cache.getBaseDir()}`);
-  console.log('  Mode: safe (default)\n');
+  console.log('  Mode: balanced (default — compresses duplicates, test logs, JSON, large files)');
+  console.log('  Next: run `toknt verify` to confirm live compression, or `toknt wrap -- claude`\n');
 }
 
 export async function installAgentCommand(agent: string): Promise<void> {

@@ -34,8 +34,11 @@ export async function statusCommand(): Promise<void> {
   }
 
   if (tokStats.toolCallsTracked === 0) {
-    console.log('\n  No Agent tool calls tracked yet. Use Cursor Agent (not Ask-only),');
-    console.log('  then run: toknt stats --watch\n');
+    console.log('\n  No live tool calls or proxy requests recorded yet.');
+    console.log('  Quick start:');
+    console.log('    1. Verify engine & proxy locally:  toknt verify');
+    console.log('    2. Wrap Claude/Codex with proxy:   toknt wrap -- claude');
+    console.log('    3. Or start persistent proxy:      toknt proxy --port 8787\n');
   } else {
     console.log();
   }

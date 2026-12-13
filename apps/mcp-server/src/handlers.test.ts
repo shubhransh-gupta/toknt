@@ -24,7 +24,7 @@ describe('MCP handlers', () => {
   it('toknt_config returns mode and cache path', async () => {
     const result = await handleToolCall('toknt_config', {}, { cache, statsStore });
     const parsed = JSON.parse(result.content[0].text);
-    expect(parsed.config.mode).toBe('safe');
+    expect(parsed.config.mode).toBe('balanced');
     expect(parsed.path).toBe(tmpDir);
   });
 
