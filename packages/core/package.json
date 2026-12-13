@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@toknt/cache": "*",
+    "@toknt/optimizer": "*",
     "@toknt/tokenizer": "*"
   },
   "license": "MIT",

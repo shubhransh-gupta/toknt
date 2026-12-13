@@ -14,6 +14,7 @@ import { DemoSection } from './components/DemoSection';
 import { StarBanner } from './components/StarBanner';
 import { SetupGuide } from './components/SetupGuide';
 import { SessionImport } from './components/SessionImport';
+import { LiveTelemetry } from './components/LiveTelemetry';
 
 export default function App() {
   const [results, setResults] = useState<BenchmarkResult[]>(BENCHMARK_RESULTS);
@@ -59,6 +60,7 @@ export default function App() {
       />
 
       <SetupGuide />
+      <LiveTelemetry />
       <PrivacyBanner />
       <HonestSummary />
 

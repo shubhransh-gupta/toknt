@@ -1,0 +1,21 @@
+{
+  "name": "@toknt/integration-antigravity",
+  "version": "1.0.0",
+  "description": "Antigravity integration for Tokn't",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@toknt/adapters": "*",
+    "@toknt/cache": "*",
+    "@toknt/core": "*"
+  },
+  "license": "MIT"
+}

@@ -86,6 +86,7 @@ export class CursorAdapter extends BaseAdapter {
     });
 
     await installCursorPlugin(cursorDir);
+    await registerCursorMcp(cursorDir);
   }
 
   async uninstall(): Promise<void> {
@@ -187,6 +188,29 @@ async function installCursorPlugin(cursorDir: string): Promise<void> {
       // try next
     }
   }
+}
+
+async function registerCursorMcp(cursorDir: string): Promise<void> {
+  let mcpEntry: string;
+  try {
+    mcpEntry = require.resolve('@toknt/mcp-server');
+  } catch {
+    return;
+  }
+  const mcpPath = join(cursorDir, 'mcp.json');
+  let existing: { mcpServers?: Record<string, unknown>; [k: string]: unknown } = {};
+  try {
+    existing = JSON.parse(await readFile(mcpPath, 'utf-8'));
+  } catch {
+    // new file
+  }
+  const mcpServers =
+    existing.mcpServers && typeof existing.mcpServers === 'object' ? { ...existing.mcpServers } : {};
+  mcpServers.toknt = {
+    command: process.execPath,
+    args: [mcpEntry],
+  };
+  await writeFile(mcpPath, `${JSON.stringify({ ...existing, mcpServers }, null, 2)}\n`, 'utf-8');
 }
 
 function buildPostToolUseHook(adaptersEntry: string): string {
@@ -321,9 +345,8 @@ function shouldWrap(command) {
   const interactive =
     /\\b(vim|nvim|nano|less|more|top|htop|ssh|scp|sftp|mysql|psql|redis-cli|python -i|node -i|gdb|lldb)\\b/i;
   if (interactive.test(command)) return false;
-  // Deliver compression only for known large log producers. All other tools are
-  // still tracked via postToolUse (observe) for live counters.
-  return /\\b(npm\\s+test|npm\\s+run\\s+test|npx\\s+vitest|npx\\s+jest|yarn\\s+test|pnpm\\s+test|pytest|python\\s+-m\\s+pytest|cargo\\s+test|go\\s+test|mvn\\s+test|gradlew?\\s+test|ctest)\\b/i.test(
+  // Deliver compression for known large log/output producers (tests, builds, find/tree/grep, git log).
+  return /\\b(npm\\s+test|npm\\s+run\\s+(?:test|build|lint|typecheck)|npx\\s+vitest|npx\\s+jest|npx\\s+tsc|yarn\\s+(?:test|build)|pnpm\\s+(?:test|build)|pytest|python3?\\s+-m\\s+pytest|cargo\\s+(?:test|build|check)|go\\s+test|mvn\\s+test|gradlew?\\s+test|ctest|find\\b|tree\\b|rg\\b|grep\\b|git\\s+log)\\b/i.test(
     command
   );
 }

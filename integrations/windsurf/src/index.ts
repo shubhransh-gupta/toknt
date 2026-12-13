@@ -1,8 +1,11 @@
-import { access } from 'node:fs/promises';
+import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 import { BaseAdapter, type AgentInfo, type ToolOutput } from '@toknt/adapters';
 import { OptimizingAdapterWrapper } from '@toknt/adapters';
+
+const require = createRequire(import.meta.url);
 
 const WINDSURF_DIRS = ['.windsurf', '.codeium/windsurf'];
 
@@ -32,27 +35,57 @@ export class WindsurfAdapter extends BaseAdapter {
 
   async install(): Promise<void> {
     const info = await this.detect();
-    const base = info.configPath ?? join(homedir(), '.windsurf');
-    const { mkdir, writeFile } = await import('node:fs/promises');
+    const base = info.configPath ?? join(homedir(), '.codeium', 'windsurf');
     const hookDir = join(base, 'toknt');
-    await mkdir(join(hookDir, 'hooks'), { recursive: true });
+    await mkdir(hookDir, { recursive: true });
+
+    let mcpEntry: string | undefined;
+    try {
+      mcpEntry = require.resolve('@toknt/mcp-server');
+    } catch {
+      // optional
+    }
+
+    if (mcpEntry) {
+      const mcpPath = join(base, 'mcp_config.json');
+      let existing: { mcpServers?: Record<string, unknown>; [k: string]: unknown } = {};
+      try {
+        existing = JSON.parse(await readFile(mcpPath, 'utf-8'));
+      } catch {
+        // new file
+      }
+      const mcpServers =
+        existing.mcpServers && typeof existing.mcpServers === 'object' ? { ...existing.mcpServers } : {};
+      mcpServers.toknt = {
+        command: process.execPath,
+        args: [mcpEntry],
+      };
+      await writeFile(mcpPath, `${JSON.stringify({ ...existing, mcpServers }, null, 2)}\n`, 'utf-8');
+    }
 
     const config = {
-      version: '1.0.0',
+      version: '2.0.0',
       provider: 'toknt',
-      hooks: {
-        afterToolCall: './hooks/after-tool-call.js',
-      },
+      mcp: mcpEntry,
     };
 
     await writeFile(join(hookDir, 'toknt.json'), JSON.stringify(config, null, 2));
-    await writeFile(join(hookDir, 'hooks', 'after-tool-call.js'), WINDSURF_HOOK_SCRIPT);
   }
 
   async uninstall(): Promise<void> {
-    const { rm } = await import('node:fs/promises');
     for (const dir of WINDSURF_DIRS) {
-      await rm(join(homedir(), dir, 'toknt'), { recursive: true, force: true });
+      const base = join(homedir(), dir);
+      const mcpPath = join(base, 'mcp_config.json');
+      try {
+        const existing = JSON.parse(await readFile(mcpPath, 'utf-8'));
+        if (existing.mcpServers && typeof existing.mcpServers === 'object') {
+          delete existing.mcpServers.toknt;
+          await writeFile(mcpPath, `${JSON.stringify(existing, null, 2)}\n`, 'utf-8');
+        }
+      } catch {
+        // ignore
+      }
+      await rm(join(base, 'toknt'), { recursive: true, force: true });
     }
   }
 

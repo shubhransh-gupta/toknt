@@ -1,0 +1,26 @@
+{
+  "name": "@toknt/proxy",
+  "version": "1.0.0",
+  "description": "Local-first Anthropic & OpenAI HTTP proxy for Tokn't real-time token compression",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@toknt/cache": "*",
+    "@toknt/core": "*",
+    "@toknt/tokenizer": "*"
+  },
+  "license": "MIT",
+  "publishConfig": { "access": "public" },
+  "files": ["dist"]
+}

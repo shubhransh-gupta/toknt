@@ -1,8 +1,14 @@
-import { access } from 'node:fs/promises';
+import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 import { BaseAdapter, type AgentInfo, type ToolOutput } from '@toknt/adapters';
 import { OptimizingAdapterWrapper } from '@toknt/adapters';
+
+const require = createRequire(import.meta.url);
+
+const CODEX_TOKNT_BEGIN = '# BEGIN toknt mcp';
+const CODEX_TOKNT_END = '# END toknt mcp';
 
 export class CodexAdapter extends BaseAdapter {
   readonly name = 'codex';
@@ -26,27 +32,58 @@ export class CodexAdapter extends BaseAdapter {
   }
 
   async install(): Promise<void> {
-    const { mkdir, writeFile } = await import('node:fs/promises');
-    const hookDir = join(homedir(), '.codex', 'toknt');
+    const codexDir = join(homedir(), '.codex');
+    const hookDir = join(codexDir, 'toknt');
     await mkdir(hookDir, { recursive: true });
 
+    let mcpEntry: string | undefined;
+    try {
+      mcpEntry = require.resolve('@toknt/mcp-server');
+    } catch {
+      // optional
+    }
+
+    if (mcpEntry) {
+      const tomlPath = join(codexDir, 'config.toml');
+      let existing = '';
+      try {
+        existing = await readFile(tomlPath, 'utf-8');
+      } catch {
+        // new file
+      }
+      const stripped = stripCodexTokntBlock(existing);
+      const block = [
+        CODEX_TOKNT_BEGIN,
+        '[mcp_servers.toknt]',
+        `command = ${JSON.stringify(process.execPath)}`,
+        `args = [${JSON.stringify(mcpEntry)}]`,
+        CODEX_TOKNT_END,
+      ].join('\n');
+      const next = stripped.trimEnd() ? `${stripped.trimEnd()}\n\n${block}\n` : `${block}\n`;
+      await writeFile(tomlPath, next, 'utf-8');
+    }
+
     const config = {
-      version: '1.0.0',
+      version: '2.0.0',
       provider: 'toknt',
-      plugin: {
-        name: 'toknt-optimizer',
-        onToolResult: './hooks/on-tool-result.js',
-      },
+      mcp: mcpEntry,
+      proxy: 'Run `toknt wrap codex` or set OPENAI_BASE_URL=http://127.0.0.1:8787/v1',
     };
 
     await writeFile(join(hookDir, 'toknt.json'), JSON.stringify(config, null, 2));
-    await mkdir(join(hookDir, 'hooks'), { recursive: true });
-    await writeFile(join(hookDir, 'hooks', 'on-tool-result.js'), CODEX_HOOK_SCRIPT);
   }
 
   async uninstall(): Promise<void> {
-    const { rm } = await import('node:fs/promises');
-    await rm(join(homedir(), '.codex', 'toknt'), { recursive: true, force: true });
+    const codexDir = join(homedir(), '.codex');
+    const tomlPath = join(codexDir, 'config.toml');
+    try {
+      const existing = await readFile(tomlPath, 'utf-8');
+      const stripped = stripCodexTokntBlock(existing);
+      await writeFile(tomlPath, stripped ? `${stripped.trimEnd()}\n` : '', 'utf-8');
+    } catch {
+      // ignore
+    }
+    await rm(join(codexDir, 'toknt'), { recursive: true, force: true });
   }
 
   async interceptToolOutput(output: ToolOutput): Promise<ToolOutput> {
@@ -72,5 +109,10 @@ export async function onToolResult(context) {
   return { ...context, result: optimized.content };
 }
 `;
+
+function stripCodexTokntBlock(toml: string): string {
+  const re = new RegExp(`\\n?${CODEX_TOKNT_BEGIN}[\\s\\S]*?${CODEX_TOKNT_END}\\n?`, 'g');
+  return toml.replace(re, '\n').trim();
+}
 
 export { CodexAdapter as default };
