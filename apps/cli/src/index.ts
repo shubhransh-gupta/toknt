@@ -17,6 +17,8 @@ import { proxyCommand, wrapCommand } from './commands/proxy.js';
 import { indexCommand } from './commands/index-graph.js';
 import { dashboardCommand } from './commands/dashboard.js';
 import { auditCommand } from './commands/audit-bloat.js';
+import { verifyCommand } from './commands/verify.js';
+import { loopCommand } from './commands/loop.js';
 
 const program = new Command();
 
@@ -124,5 +126,20 @@ program
   .description('Audit codebase for orphan files, tiny wrappers, and oversized files')
   .option('--json', 'Output JSON')
   .action((path: string | undefined, options: { json?: boolean }) => auditCommand(path, options));
+
+program
+  .command('verify')
+  .description('Run a live local end-to-end verification of proxy, compression, and cache')
+  .action(verifyCommand);
+
+program
+  .command('loop <objective>')
+  .description('Iterate an LLM/agent task through Tokn\'t proxy until verification passes')
+  .option('-a, --agent <cmd>', 'Agent command prefix (default: "claude -p")', 'claude -p')
+  .option('-v, --verify <cmd>', 'Verification command that must exit 0 to finish (e.g. "npm test")')
+  .option('-n, --max-iterations <n>', 'Maximum iterations', '10')
+  .option('-m, --mode <mode>', 'Optimization mode (safe, balanced, aggressive)', 'balanced')
+  .option('-b, --budget <tokens>', 'Optional token budget cap')
+  .action((objective: string, options) => loopCommand(objective, options));
 
 program.parse();

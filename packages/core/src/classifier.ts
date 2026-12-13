@@ -102,8 +102,11 @@ export function classifyContextItem(
 
   if (item.type === 'terminal_output') {
     const lines = item.content.split('\n').length;
+    const isLargeJson =
+      (item.content.trim().startsWith('{') || item.content.trim().startsWith('[')) &&
+      item.content.length > 1200;
     // Lower bar so live Agent sessions show opportunity / wrap savings sooner
-    if (lines > 40 && (mode === 'balanced' || mode === 'aggressive')) {
+    if ((lines > 40 || isLargeJson) && (mode === 'balanced' || mode === 'aggressive')) {
       return {
         level: 'RECOVERABLE',
         compressible: true,

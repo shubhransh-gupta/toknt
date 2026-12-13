@@ -31,7 +31,7 @@ export interface TokntConfig {
 }
 
 export const DEFAULT_CONFIG: TokntConfig = {
-  mode: 'safe',
+  mode: 'balanced',
   maxCacheSizeMB: 500,
   integrations: {},
 };

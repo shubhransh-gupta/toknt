@@ -205,6 +205,19 @@ Reference: ${uri}`;
   }
 
   private async compressTerminalOutput(item: ContextItem): Promise<OptimizationResult> {
+    const jsonResult = compressJsonPayload(item.content);
+    if (jsonResult) {
+      const entry = await this.cache.store('output', item.content, { format: 'json' });
+      const uri = this.cache.makeUri('output', entry.id);
+      return {
+        content: `[COMPRESSED JSON OUTPUT]\nReference: ${uri}\n\n${jsonResult.compressed}`,
+        optimized: true,
+        strategy: 'json_compaction',
+        recallUri: uri,
+        safetyConfidence: 0.9,
+      };
+    }
+
     const runner = detectTestRunner(item.content);
     const summary = summarizeByRunner(item.content);
     const entry = await this.cache.store('output', item.content, {
