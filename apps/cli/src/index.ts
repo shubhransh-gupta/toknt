@@ -16,6 +16,7 @@ import { mcpCommand, mcpInstallCommand } from './commands/mcp.js';
 import { proxyCommand, wrapCommand } from './commands/proxy.js';
 import { indexCommand } from './commands/index-graph.js';
 import { dashboardCommand } from './commands/dashboard.js';
+import { auditCommand } from './commands/audit-bloat.js';
 
 const program = new Command();
 
@@ -117,5 +118,11 @@ program
   .description('Launch the live local Observatory dashboard backed by ~/.toknt telemetry')
   .option('-p, --port <port>', 'Port to listen on', '4173')
   .action(dashboardCommand);
+
+program
+  .command('audit [path]')
+  .description('Audit codebase for orphan files, tiny wrappers, and oversized files')
+  .option('--json', 'Output JSON')
+  .action((path: string | undefined, options: { json?: boolean }) => auditCommand(path, options));
 
 program.parse();

@@ -6,3 +6,4 @@ export * from './json.js';
 export * from './log.js';
 export * from './code.js';
 export * from './graph.js';
+export * from './minimal.js';

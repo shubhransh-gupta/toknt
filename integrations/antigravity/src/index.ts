@@ -61,6 +61,18 @@ export class AntigravityAdapter extends BaseAdapter {
       JSON.stringify({ version: '2.0.0', provider: 'toknt', mcp: mcpEntry }, null, 2),
       'utf-8'
     );
+    await writeFile(
+      join(tokntDir, 'toknt-minimal.md'),
+      [
+        "# Tokn't Minimalism & Context-Efficiency Rules",
+        '',
+        '1. Query `toknt_map` before broad `grep`/`find` scans.',
+        '2. Use `toknt_read` with line ranges for large files and `toknt_recall` only when full cached output is needed.',
+        '3. Reuse existing code, prefer standard-library APIs, avoid single-use wrappers, and keep output concise.',
+        '4. Never trim validation, auth/trust boundaries, error handling, or accessibility.',
+      ].join('\n'),
+      'utf-8'
+    );
   }
 
   async uninstall(): Promise<void> {

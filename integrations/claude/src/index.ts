@@ -7,7 +7,12 @@ import { BaseAdapter, OptimizingAdapterWrapper, type AgentInfo, type ToolOutput 
 
 const require = createRequire(import.meta.url);
 
-const TOKNT_HOOK_MARKERS = ['toknt-pre-tool-use.mjs', 'toknt-post-tool-use.mjs', 'toknt-shell-wrap.mjs'];
+const TOKNT_HOOK_MARKERS = [
+  'toknt-pre-tool-use.mjs',
+  'toknt-post-tool-use.mjs',
+  'toknt-shell-wrap.mjs',
+  'toknt-session-start.mjs',
+];
 
 export interface ClaudeAdapterOptions {
   claudeDir?: string;
@@ -68,17 +73,20 @@ export class ClaudeAdapter extends BaseAdapter {
     const prePath = join(hooksDir, 'toknt-pre-tool-use.mjs');
     const postPath = join(hooksDir, 'toknt-post-tool-use.mjs');
     const wrapPath = join(hooksDir, 'toknt-shell-wrap.mjs');
+    const sessionStartPath = join(hooksDir, 'toknt-session-start.mjs');
 
     await writeFile(prePath, buildPreToolUseHook(wrapPath), 'utf-8');
     await writeFile(postPath, buildPostToolUseHook(adaptersUrl), 'utf-8');
     await writeFile(wrapPath, buildShellWrapHook(adaptersUrl), 'utf-8');
+    await writeFile(sessionStartPath, buildSessionStartHook(), 'utf-8');
     await chmod(prePath, 0o755);
     await chmod(postPath, 0o755);
     await chmod(wrapPath, 0o755);
+    await chmod(sessionStartPath, 0o755);
 
     const settingsPath = join(this.claudeDir, 'settings.json');
     const settings = await readJsonObject(settingsPath);
-    const mergedSettings = mergeClaudeSettings(settings, { prePath, postPath });
+    const mergedSettings = mergeClaudeSettings(settings, { prePath, postPath, sessionStartPath });
     await writeFile(settingsPath, `${JSON.stringify(mergedSettings, null, 2)}\n`, 'utf-8');
 
     const mcpEntry = this.resolveMcpEntry();
@@ -143,6 +151,7 @@ export class ClaudeAdapter extends BaseAdapter {
     await rm(join(this.claudeDir, 'hooks', 'toknt-pre-tool-use.mjs'), { force: true });
     await rm(join(this.claudeDir, 'hooks', 'toknt-post-tool-use.mjs'), { force: true });
     await rm(join(this.claudeDir, 'hooks', 'toknt-shell-wrap.mjs'), { force: true });
+    await rm(join(this.claudeDir, 'hooks', 'toknt-session-start.mjs'), { force: true });
     await rm(join(this.claudeDir, 'toknt'), { recursive: true, force: true });
   }
 
@@ -168,7 +177,7 @@ function isTokntHookEntry(entry: unknown): boolean {
 
 export function mergeClaudeSettings(
   existing: Record<string, unknown>,
-  paths: { prePath: string; postPath: string }
+  paths: { prePath: string; postPath: string; sessionStartPath?: string }
 ): Record<string, unknown> {
   const stripped = stripTokntFromSettings(existing);
   const hooks =
@@ -188,6 +197,15 @@ export function mergeClaudeSettings(
     hooks: [{ type: 'command', command: `${process.execPath} ${JSON.stringify(paths.postPath)}` }],
   });
 
+  if (paths.sessionStartPath) {
+    const startList = Array.isArray(hooks.SessionStart) ? [...hooks.SessionStart] : [];
+    startList.push({
+      matcher: '.*',
+      hooks: [{ type: 'command', command: `${process.execPath} ${JSON.stringify(paths.sessionStartPath)}` }],
+    });
+    hooks.SessionStart = startList;
+  }
+
   hooks.PreToolUse = preList;
   hooks.PostToolUse = postList;
 
@@ -198,7 +216,7 @@ export function stripTokntFromSettings(existing: Record<string, unknown>): Recor
   if (!existing.hooks || typeof existing.hooks !== 'object') return existing;
   const hooks = { ...(existing.hooks as Record<string, unknown>) };
 
-  for (const key of ['PreToolUse', 'PostToolUse']) {
+  for (const key of ['PreToolUse', 'PostToolUse', 'SessionStart']) {
     if (Array.isArray(hooks[key])) {
       hooks[key] = (hooks[key] as unknown[]).filter((entry) => !isTokntHookEntry(entry));
     }
@@ -357,6 +375,26 @@ main().catch((err) => {
   process.stderr.write(String(err) + '\\n');
   process.exit(1);
 });
+`;
+}
+
+function buildSessionStartHook(): string {
+  const rule = [
+    "Tokn't Minimalism & Context-Efficiency Rules:",
+    '1. Reuse existing code: Check `toknt_map` first before grepping or creating new files/helpers.',
+    '2. Standard library & native features first; avoid single-use wrapper classes or boilerplate.',
+    '3. Minimum viable change: edit existing files and keep responses concise (omit filler prose).',
+    '4. Never trim security, validation, error handling, or accessibility.',
+    '5. Use `toknt_read` with line ranges for large files and `toknt_recall` only when full cached output is needed.',
+  ].join('\\n');
+
+  return `#!/usr/bin/env node
+process.stdout.write(JSON.stringify({
+  hookSpecificOutput: {
+    hookEventName: 'SessionStart',
+    additionalContext: ${JSON.stringify(rule)},
+  },
+}));
 `;
 }
 

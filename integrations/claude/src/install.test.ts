@@ -32,6 +32,7 @@ describe('ClaudeAdapter.install', () => {
     expect(settings.hooks.PreToolUse).toHaveLength(1);
     expect(settings.hooks.PreToolUse[0].matcher).toBe('Bash');
     expect(settings.hooks.PostToolUse).toHaveLength(1);
+    expect(settings.hooks.SessionStart).toHaveLength(1);
 
     const claudeJson = JSON.parse(await readFile(claudeJsonPath, 'utf-8'));
     expect(claudeJson.mcpServers.toknt.args).toEqual(['/fake/mcp/index.js']);
@@ -41,6 +42,7 @@ describe('ClaudeAdapter.install', () => {
     const settingsAfter = JSON.parse(await readFile(join(claudeDir, 'settings.json'), 'utf-8'));
     expect(settingsAfter.hooks.PreToolUse).toHaveLength(0);
     expect(settingsAfter.hooks.PostToolUse).toHaveLength(0);
+    expect(settingsAfter.hooks.SessionStart).toHaveLength(0);
 
     const claudeJsonAfter = JSON.parse(await readFile(claudeJsonPath, 'utf-8'));
     expect(claudeJsonAfter.mcpServers.toknt).toBeUndefined();

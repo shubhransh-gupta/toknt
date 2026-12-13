@@ -6,6 +6,7 @@ import { compressJsonPayload } from './json.js';
 import { compressLogOutput } from './log.js';
 import { compressCodeSkeleton } from './code.js';
 import { buildCodebaseGraph, queryCodebaseGraph } from './graph.js';
+import { auditCodebaseBloat } from './minimal.js';
 
 describe('v2 optimizer strategies', () => {
   let tmpDir = '';
@@ -93,5 +94,15 @@ describe('v2 optimizer strategies', () => {
     const queryOut = queryCodebaseGraph(graph, 'verifyToken');
     expect(queryOut).toContain('src/auth.ts');
     expect(queryOut).toContain('verifyToken@L1');
+  });
+
+  it('audits codebase bloat (orphans and tiny wrappers)', async () => {
+    tmpDir = await mkdtemp(join(tmpdir(), 'toknt-bloat-test-'));
+    await mkdir(join(tmpDir, 'src'), { recursive: true });
+    await writeFile(join(tmpDir, 'src', 'wrapper.ts'), 'export const wrap = (x: number) => x + 1;\n');
+
+    const report = await auditCodebaseBloat(tmpDir);
+    expect(report.orphanFiles).toBe(1);
+    expect(report.tinyWrappers).toBe(1);
   });
 });

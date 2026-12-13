@@ -1,15 +1,15 @@
 {
-  "timestamp": "2026-08-16T08:46:41.213Z",
+  "timestamp": "2026-12-13T06:04:52.401Z",
   "mode": "balanced",
-  "sessionCount": 1,
-  "source": "file",
+  "sessionCount": 15,
+  "source": "simulated",
   "sessions": [
     {
-      "id": "sample-auth-fix",
+      "id": "session-1",
       "label": "bug-fix",
-      "original": 101,
-      "optimized": 134,
-      "reductionPercent": -32.67,
+      "original": 1736,
+      "optimized": 323,
+      "reductionPercent": 81.39,
       "steps": [
         {
           "step": 1,
@@ -32,17 +32,737 @@
         {
           "step": 4,
           "type": "terminal_output",
-          "optimized": false,
-          "strategy": null
+          "optimized": true,
+          "strategy": "terminal_output"
         },
         {
           "step": 5,
           "type": "directory_listing",
+          "optimized": true,
+          "strategy": "directory_listing"
+        },
+        {
+          "step": 6,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 7,
+          "type": "git_diff",
+          "optimized": false,
+          "strategy": null
+        }
+      ]
+    },
+    {
+      "id": "session-2",
+      "label": "refactor",
+      "original": 2536,
+      "optimized": 352,
+      "reductionPercent": 86.12,
+      "steps": [
+        {
+          "step": 1,
+          "type": "user_request",
           "optimized": false,
           "strategy": null
         },
         {
+          "step": 2,
+          "type": "file_read",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 3,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 4,
+          "type": "terminal_output",
+          "optimized": true,
+          "strategy": "terminal_output"
+        },
+        {
+          "step": 5,
+          "type": "directory_listing",
+          "optimized": true,
+          "strategy": "directory_listing"
+        },
+        {
           "step": 6,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 7,
+          "type": "git_diff",
+          "optimized": false,
+          "strategy": null
+        }
+      ]
+    },
+    {
+      "id": "session-3",
+      "label": "test-run",
+      "original": 3336,
+      "optimized": 366,
+      "reductionPercent": 89.03,
+      "steps": [
+        {
+          "step": 1,
+          "type": "user_request",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 2,
+          "type": "file_read",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 3,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 4,
+          "type": "terminal_output",
+          "optimized": true,
+          "strategy": "terminal_output"
+        },
+        {
+          "step": 5,
+          "type": "directory_listing",
+          "optimized": true,
+          "strategy": "directory_listing"
+        },
+        {
+          "step": 6,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 7,
+          "type": "git_diff",
+          "optimized": false,
+          "strategy": null
+        }
+      ]
+    },
+    {
+      "id": "session-4",
+      "label": "explore",
+      "original": 4136,
+      "optimized": 378,
+      "reductionPercent": 90.86,
+      "steps": [
+        {
+          "step": 1,
+          "type": "user_request",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 2,
+          "type": "file_read",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 3,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 4,
+          "type": "terminal_output",
+          "optimized": true,
+          "strategy": "terminal_output"
+        },
+        {
+          "step": 5,
+          "type": "directory_listing",
+          "optimized": true,
+          "strategy": "directory_listing"
+        },
+        {
+          "step": 6,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 7,
+          "type": "git_diff",
+          "optimized": false,
+          "strategy": null
+        }
+      ]
+    },
+    {
+      "id": "session-5",
+      "label": "review",
+      "original": 3736,
+      "optimized": 375,
+      "reductionPercent": 89.96,
+      "steps": [
+        {
+          "step": 1,
+          "type": "user_request",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 2,
+          "type": "file_read",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 3,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 4,
+          "type": "terminal_output",
+          "optimized": true,
+          "strategy": "terminal_output"
+        },
+        {
+          "step": 5,
+          "type": "directory_listing",
+          "optimized": true,
+          "strategy": "directory_listing"
+        },
+        {
+          "step": 6,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 7,
+          "type": "git_diff",
+          "optimized": false,
+          "strategy": null
+        }
+      ]
+    },
+    {
+      "id": "session-6",
+      "label": "bug-fix",
+      "original": 2036,
+      "optimized": 310,
+      "reductionPercent": 84.77,
+      "steps": [
+        {
+          "step": 1,
+          "type": "user_request",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 2,
+          "type": "file_read",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 3,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 4,
+          "type": "terminal_output",
+          "optimized": true,
+          "strategy": "terminal_output"
+        },
+        {
+          "step": 5,
+          "type": "directory_listing",
+          "optimized": true,
+          "strategy": "directory_listing"
+        },
+        {
+          "step": 6,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 7,
+          "type": "git_diff",
+          "optimized": false,
+          "strategy": null
+        }
+      ]
+    },
+    {
+      "id": "session-7",
+      "label": "refactor",
+      "original": 2836,
+      "optimized": 354,
+      "reductionPercent": 87.52,
+      "steps": [
+        {
+          "step": 1,
+          "type": "user_request",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 2,
+          "type": "file_read",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 3,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 4,
+          "type": "terminal_output",
+          "optimized": true,
+          "strategy": "terminal_output"
+        },
+        {
+          "step": 5,
+          "type": "directory_listing",
+          "optimized": true,
+          "strategy": "directory_listing"
+        },
+        {
+          "step": 6,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 7,
+          "type": "git_diff",
+          "optimized": false,
+          "strategy": null
+        }
+      ]
+    },
+    {
+      "id": "session-8",
+      "label": "test-run",
+      "original": 3636,
+      "optimized": 367,
+      "reductionPercent": 89.91,
+      "steps": [
+        {
+          "step": 1,
+          "type": "user_request",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 2,
+          "type": "file_read",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 3,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 4,
+          "type": "terminal_output",
+          "optimized": true,
+          "strategy": "terminal_output"
+        },
+        {
+          "step": 5,
+          "type": "directory_listing",
+          "optimized": true,
+          "strategy": "directory_listing"
+        },
+        {
+          "step": 6,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 7,
+          "type": "git_diff",
+          "optimized": false,
+          "strategy": null
+        }
+      ]
+    },
+    {
+      "id": "session-9",
+      "label": "explore",
+      "original": 3236,
+      "optimized": 384,
+      "reductionPercent": 88.13,
+      "steps": [
+        {
+          "step": 1,
+          "type": "user_request",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 2,
+          "type": "file_read",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 3,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 4,
+          "type": "terminal_output",
+          "optimized": true,
+          "strategy": "terminal_output"
+        },
+        {
+          "step": 5,
+          "type": "directory_listing",
+          "optimized": true,
+          "strategy": "directory_listing"
+        },
+        {
+          "step": 6,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 7,
+          "type": "git_diff",
+          "optimized": false,
+          "strategy": null
+        }
+      ]
+    },
+    {
+      "id": "session-10",
+      "label": "review",
+      "original": 4036,
+      "optimized": 364,
+      "reductionPercent": 90.98,
+      "steps": [
+        {
+          "step": 1,
+          "type": "user_request",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 2,
+          "type": "file_read",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 3,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 4,
+          "type": "terminal_output",
+          "optimized": true,
+          "strategy": "terminal_output"
+        },
+        {
+          "step": 5,
+          "type": "directory_listing",
+          "optimized": true,
+          "strategy": "directory_listing"
+        },
+        {
+          "step": 6,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 7,
+          "type": "git_diff",
+          "optimized": false,
+          "strategy": null
+        }
+      ]
+    },
+    {
+      "id": "session-11",
+      "label": "bug-fix",
+      "original": 2336,
+      "optimized": 308,
+      "reductionPercent": 86.82,
+      "steps": [
+        {
+          "step": 1,
+          "type": "user_request",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 2,
+          "type": "file_read",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 3,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 4,
+          "type": "terminal_output",
+          "optimized": true,
+          "strategy": "terminal_output"
+        },
+        {
+          "step": 5,
+          "type": "directory_listing",
+          "optimized": true,
+          "strategy": "directory_listing"
+        },
+        {
+          "step": 6,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 7,
+          "type": "git_diff",
+          "optimized": false,
+          "strategy": null
+        }
+      ]
+    },
+    {
+      "id": "session-12",
+      "label": "refactor",
+      "original": 3136,
+      "optimized": 357,
+      "reductionPercent": 88.62,
+      "steps": [
+        {
+          "step": 1,
+          "type": "user_request",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 2,
+          "type": "file_read",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 3,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 4,
+          "type": "terminal_output",
+          "optimized": true,
+          "strategy": "terminal_output"
+        },
+        {
+          "step": 5,
+          "type": "directory_listing",
+          "optimized": true,
+          "strategy": "directory_listing"
+        },
+        {
+          "step": 6,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 7,
+          "type": "git_diff",
+          "optimized": false,
+          "strategy": null
+        }
+      ]
+    },
+    {
+      "id": "session-13",
+      "label": "test-run",
+      "original": 2736,
+      "optimized": 365,
+      "reductionPercent": 86.66,
+      "steps": [
+        {
+          "step": 1,
+          "type": "user_request",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 2,
+          "type": "file_read",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 3,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 4,
+          "type": "terminal_output",
+          "optimized": true,
+          "strategy": "terminal_output"
+        },
+        {
+          "step": 5,
+          "type": "directory_listing",
+          "optimized": true,
+          "strategy": "directory_listing"
+        },
+        {
+          "step": 6,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 7,
+          "type": "git_diff",
+          "optimized": false,
+          "strategy": null
+        }
+      ]
+    },
+    {
+      "id": "session-14",
+      "label": "explore",
+      "original": 3536,
+      "optimized": 385,
+      "reductionPercent": 89.11,
+      "steps": [
+        {
+          "step": 1,
+          "type": "user_request",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 2,
+          "type": "file_read",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 3,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 4,
+          "type": "terminal_output",
+          "optimized": true,
+          "strategy": "terminal_output"
+        },
+        {
+          "step": 5,
+          "type": "directory_listing",
+          "optimized": true,
+          "strategy": "directory_listing"
+        },
+        {
+          "step": 6,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 7,
+          "type": "git_diff",
+          "optimized": false,
+          "strategy": null
+        }
+      ]
+    },
+    {
+      "id": "session-15",
+      "label": "review",
+      "original": 4336,
+      "optimized": 374,
+      "reductionPercent": 91.37,
+      "steps": [
+        {
+          "step": 1,
+          "type": "user_request",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 2,
+          "type": "file_read",
+          "optimized": false,
+          "strategy": null
+        },
+        {
+          "step": 3,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 4,
+          "type": "terminal_output",
+          "optimized": true,
+          "strategy": "terminal_output"
+        },
+        {
+          "step": 5,
+          "type": "directory_listing",
+          "optimized": true,
+          "strategy": "directory_listing"
+        },
+        {
+          "step": 6,
+          "type": "file_read",
+          "optimized": true,
+          "strategy": "duplicate_file"
+        },
+        {
+          "step": 7,
           "type": "git_diff",
           "optimized": false,
           "strategy": null
@@ -51,9 +771,9 @@
     }
   ],
   "aggregate": {
-    "original": 101,
-    "optimized": 134,
-    "reductionPercent": -32.67,
-    "avgReductionPercent": -32.67
+    "original": 47340,
+    "optimized": 5362,
+    "reductionPercent": 88.67,
+    "avgReductionPercent": 88.08
   }
 }

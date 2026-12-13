@@ -9,6 +9,8 @@ import {
   loadCodebaseGraph,
   queryCodebaseGraph,
   getGraphOverview,
+  auditCodebaseBloat,
+  formatBloatAuditReport,
 } from '@toknt/optimizer';
 import { estimateTokens } from '@toknt/tokenizer';
 
@@ -49,6 +51,8 @@ export async function handleToolCall(
       return handleMap(args ?? {}, deps);
     case 'toknt_read':
       return handleRead(args ?? {}, deps);
+    case 'toknt_audit':
+      return handleAudit(args ?? {}, deps);
     default:
       throw new Error(`Unknown tool: ${name}`);
   }
@@ -231,6 +235,13 @@ async function handleRead(args: Record<string, unknown>, deps: McpDeps): Promise
   return { content: [{ type: 'text', text: result.content }] };
 }
 
+async function handleAudit(args: Record<string, unknown>, deps: McpDeps): Promise<ToolResult> {
+  const rootDir = resolve(String(args.rootDir ?? process.cwd()));
+  const graph = await loadCodebaseGraph(deps.cache.getBaseDir(), rootDir);
+  const report = await auditCodebaseBloat(rootDir, graph ?? undefined);
+  return { content: [{ type: 'text', text: formatBloatAuditReport(report) }] };
+}
+
 export const MCP_TOOLS = [
   {
     name: 'toknt_recall',
@@ -307,6 +318,16 @@ export const MCP_TOOLS = [
         toolName: { type: 'string', description: 'Tool name for tool_output (optional)' },
       },
       required: ['type', 'content'],
+    },
+  },
+  {
+    name: 'toknt_audit',
+    description: 'Audit a codebase for orphan files, tiny wrappers, and oversized files (Ponytail bloat audit)',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        rootDir: { type: 'string', description: 'Repository root directory (defaults to cwd)' },
+      },
     },
   },
 ] as const;
