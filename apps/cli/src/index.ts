@@ -19,6 +19,8 @@ import { dashboardCommand } from './commands/dashboard.js';
 import { auditCommand } from './commands/audit-bloat.js';
 import { verifyCommand } from './commands/verify.js';
 import { loopCommand } from './commands/loop.js';
+import { replayCommand } from './commands/replay.js';
+import { tuiCommand } from './commands/tui.js';
 
 const program = new Command();
 
@@ -141,5 +143,19 @@ program
   .option('-m, --mode <mode>', 'Optimization mode (safe, balanced, aggressive)', 'balanced')
   .option('-b, --budget <tokens>', 'Optional token budget cap')
   .action((objective: string, options) => loopCommand(objective, options));
+
+program
+  .command('replay')
+  .description('Inspect recorded per-session compression decisions')
+  .option('-s, --session <id>', 'Session ID to replay')
+  .option('-l, --last', 'Replay the most recent session')
+  .option('--json', 'Output JSON')
+  .action((options: { session?: string; last?: boolean; json?: boolean }) => replayCommand(options));
+
+program
+  .command('tui')
+  .description('Launch interactive terminal UI dashboard for live Tokn\'t stats')
+  .option('--once', 'Render one frame and exit')
+  .action((options: { once?: boolean }) => tuiCommand(options));
 
 program.parse();

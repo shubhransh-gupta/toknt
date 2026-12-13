@@ -283,3 +283,4 @@ export async function ensureParentDir(filePath: string): Promise<void> {
 }
 
 export * from './stats-store.js';
+export * from './replay-store.js';

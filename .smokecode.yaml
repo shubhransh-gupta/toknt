@@ -1,0 +1,9 @@
+# Smoke Code configuration for Tokn't
+provider: gemini
+deep: true
+test_command: npm test
+ignore:
+  - "**/dist/**"
+  - "**/node_modules/**"
+  - "benchmarks/results/**"
+  - "package-lock.json"

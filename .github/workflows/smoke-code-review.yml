@@ -1,0 +1,58 @@
+name: Smoke Code AI PR Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created]
+
+jobs:
+  smoke-code-review:
+    if: |
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request && (contains(github.event.comment.body, '/smoke') || contains(github.event.comment.body, '@smoke-code')))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+
+    steps:
+      - name: Check API key secret
+        id: key-check
+        shell: bash
+        env:
+          GEMINI_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if [ -n "$GEMINI_KEY" ]; then
+            echo "has_key=true" >> "$GITHUB_OUTPUT"
+            echo "provider=gemini" >> "$GITHUB_OUTPUT"
+          elif [ -n "$ANTHROPIC_KEY" ]; then
+            echo "has_key=true" >> "$GITHUB_OUTPUT"
+            echo "provider=anthropic" >> "$GITHUB_OUTPUT"
+          elif [ -n "$OPENAI_KEY" ]; then
+            echo "has_key=true" >> "$GITHUB_OUTPUT"
+            echo "provider=openai" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_key=false" >> "$GITHUB_OUTPUT"
+            echo "SmokeCode skipped: add GEMINI_API_KEY, ANTHROPIC_API_KEY, or OPENAI_API_KEY to repository secrets to enable AI PR reviews."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.key-check.outputs.has_key == 'true'
+        with:
+          fetch-depth: 0
+
+      - uses: shubhransh-gupta/SmokeCode@v3
+        if: steps.key-check.outputs.has_key == 'true'
+        with:
+          mode: 'pr'
+          api-key: ${{ secrets.GEMINI_API_KEY || secrets.ANTHROPIC_API_KEY || secrets.OPENAI_API_KEY }}
+          github-token: ${{ github.token }}
+          app-id: ${{ secrets.SMOKECODE_APP_ID }}
+          app-private-key: ${{ secrets.SMOKECODE_APP_PRIVATE_KEY }}
+          provider: ${{ steps.key-check.outputs.provider }}
+          deep: 'true'
+          test-command: 'npm test'

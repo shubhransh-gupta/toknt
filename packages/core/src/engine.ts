@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import type { LocalCache } from '@toknt/cache';
+import { SessionReplayStore, type LocalCache } from '@toknt/cache';
+import { estimateTokens } from '@toknt/tokenizer';
 import {
   detectTestRunner,
   summarizeByRunner,
@@ -33,6 +34,8 @@ export class TokntEngine {
   readonly cache: LocalCache;
   readonly mode: OptimizationMode;
   readonly metrics: MetricsEngine;
+  readonly sessionId: string;
+  private replayStore: SessionReplayStore;
 
   private fileHashes = new Map<string, string>();
   private toolOutputHashes = new Map<string, string>();
@@ -40,7 +43,9 @@ export class TokntEngine {
   constructor(options: TokntEngineOptions) {
     this.cache = options.cache;
     this.mode = options.mode ?? 'safe';
-    this.metrics = new MetricsEngine(options.sessionId);
+    this.sessionId = options.sessionId ?? `session-${new Date().toISOString().slice(0, 10)}`;
+    this.metrics = new MetricsEngine(this.sessionId);
+    this.replayStore = new SessionReplayStore(this.cache.getBaseDir());
   }
 
   async processContextItem(item: ContextItem): Promise<OptimizationResult> {
@@ -48,10 +53,27 @@ export class TokntEngine {
 
     const enriched = await this.enrichWithDuplicateInfo(item);
     const validation = validateOptimization(enriched, this.mode);
+    const origTokens = estimateTokens(item.content).tokens;
 
     if (validation.action === 'passthrough') {
       const safeContent = redactSecrets(item.content);
       this.metrics.recordPassthrough(safeContent);
+      const optTokens = estimateTokens(safeContent).tokens;
+      await this.replayStore
+        .append({
+          at: new Date().toISOString(),
+          sessionId: this.sessionId,
+          itemId: item.id,
+          type: item.type,
+          toolName: item.toolName,
+          path: item.path,
+          optimized: false,
+          reason: validation.reason,
+          originalTokens: origTokens,
+          optimizedTokens: optTokens,
+          savedTokens: Math.max(0, origTokens - optTokens),
+        })
+        .catch(() => {});
       return {
         content: safeContent,
         optimized: false,
@@ -67,6 +89,24 @@ export class TokntEngine {
       result.strategy ?? 'unknown',
       result.safetyConfidence
     );
+    const optTokens = estimateTokens(result.content).tokens;
+    await this.replayStore
+      .append({
+        at: new Date().toISOString(),
+        sessionId: this.sessionId,
+        itemId: item.id,
+        type: item.type,
+        toolName: item.toolName,
+        path: item.path,
+        optimized: result.optimized,
+        strategy: result.strategy,
+        reason: result.passthroughReason,
+        originalTokens: origTokens,
+        optimizedTokens: optTokens,
+        savedTokens: Math.max(0, origTokens - optTokens),
+        recallUri: result.recallUri,
+      })
+      .catch(() => {});
     return result;
   }
 
