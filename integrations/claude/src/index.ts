@@ -232,12 +232,13 @@ import { join } from 'node:path';
 import { homedir } from 'node:os';
 
 const WRAP_SCRIPT = ${JSON.stringify(wrapScriptPath)};
+const NODE_BIN = ${JSON.stringify(process.execPath)};
 
 const WRAP_PATTERNS = [
-  /^(?:npm|pnpm|yarn)\\s+(?:test|run\\s+(?:test|build|lint|typecheck))\\b/i,
-  /^(?:npx|bunx)\\s+(?:vitest|jest|tsc|eslint)\\b/i,
-  /^(?:pytest|python3?\\s+-m\\s+pytest|cargo\\s+(?:test|build|check)|go\\s+test|mvn\\s+test|(?:\\.\\/)?gradlew?\\s+test|ctest)\\b/i,
-  /^(?:find|tree|rg|grep|git\\s+log|ls\\s+-[^\\s]*R)\\b/i,
+  /\\b(?:npm|pnpm|yarn)\\s+(?:test|run\\s+(?:test|build|lint|typecheck))\\b/i,
+  /\\b(?:npx|bunx)\\s+(?:vitest|jest|tsc|eslint)\\b/i,
+  /\\b(?:pytest|python3?\\s+-m\\s+pytest|cargo\\s+(?:test|build|check)|go\\s+test|mvn\\s+test|(?:\\.\\/)?gradlew?\\s+test|ctest)\\b/i,
+  /\\b(?:find|tree|rg|grep|git\\s+log|ls\\s+-[^\\s]*R)\\b/i,
 ];
 
 function shouldWrap(command) {
@@ -268,7 +269,7 @@ async function main() {
   const mode = await getMode();
 
   if (mode !== 'safe' && toolName === 'Bash' && shouldWrap(input.command)) {
-    const wrapped = \`node \${JSON.stringify(WRAP_SCRIPT)} --cmd \${JSON.stringify(input.command)}\`;
+    const wrapped = \`\${JSON.stringify(NODE_BIN)} \${JSON.stringify(WRAP_SCRIPT)} --cmd \${JSON.stringify(input.command)}\`;
     process.stdout.write(JSON.stringify({
       hookSpecificOutput: {
         hookEventName: 'PreToolUse',
@@ -300,16 +301,31 @@ async function main() {
 
   const toolName = String(event.tool_name || 'unknown');
   const isMcp = toolName.startsWith('mcp__');
+  const inputObj = event.tool_input && typeof event.tool_input === 'object' ? event.tool_input : {};
+  const filePath = inputObj.file_path ?? inputObj.path ?? inputObj.target_file ?? undefined;
   const response = event.tool_response;
   const content = typeof response === 'string' ? response : response ? JSON.stringify(response) : '';
 
+  if (
+    content.includes('Full output stored locally.') ||
+    content.includes('[UNCHANGED FILE]') ||
+    content.startsWith('TEST RESULT') ||
+    content.startsWith('[COMPRESSED ') ||
+    content.startsWith('[TERMINAL OUTPUT') ||
+    content.startsWith('PROJECT STRUCTURE')
+  ) {
+    process.stdout.write('{}');
+    return;
+  }
+
   if (!content) {
+    await wrapper.trackToolCall(toolName);
     process.stdout.write('{}');
     return;
   }
 
   const optimized = await wrapper.processToolOutput(
-    { toolName, content },
+    { toolName, content, path: typeof filePath === 'string' ? filePath : undefined },
     isMcp ? 'deliver' : 'observe'
   );
 
@@ -358,16 +374,24 @@ async function main() {
   const stderr = Buffer.concat(errChunks).toString('utf-8');
   const combined = [stdout, stderr].filter(Boolean).join('\\n');
 
-  if (!combined) process.exit(exitCode);
+  if (!combined) {
+    try { await new OptimizingAdapterWrapper().trackToolCall('Bash'); } catch {}
+    process.exit(exitCode);
+  }
 
-  const wrapper = new OptimizingAdapterWrapper();
-  const optimized = await wrapper.processToolOutput(
-    { toolName: 'Bash', content: combined },
-    'deliver'
-  );
-
-  process.stdout.write(optimized.metadata?.toknt?.optimized ? optimized.content : combined);
-  if (!combined.endsWith('\\n')) process.stdout.write('\\n');
+  try {
+    const wrapper = new OptimizingAdapterWrapper();
+    const optimized = await wrapper.processToolOutput(
+      { toolName: 'Bash', content: combined },
+      'deliver'
+    );
+    const out = optimized.metadata?.toknt?.optimized ? optimized.content : combined;
+    process.stdout.write(out);
+    if (!out.endsWith('\\n')) process.stdout.write('\\n');
+  } catch {
+    process.stdout.write(combined);
+    if (!combined.endsWith('\\n')) process.stdout.write('\\n');
+  }
   process.exit(exitCode);
 }
 

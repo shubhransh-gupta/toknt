@@ -276,7 +276,10 @@ try {
   if (
     content.includes('Full output stored locally.') ||
     content.includes('[UNCHANGED FILE]') ||
-    content.startsWith('TEST RESULT')
+    content.startsWith('TEST RESULT') ||
+    content.startsWith('[COMPRESSED ') ||
+    content.startsWith('[TERMINAL OUTPUT') ||
+    content.startsWith('PROJECT STRUCTURE')
   ) {
     process.stdout.write('{}\\n');
     process.exit(0);
@@ -354,9 +357,9 @@ function shouldWrap(command) {
 async function getMode() {
   try {
     const raw = await readFile(join(homedir(), '.toknt', 'config.json'), 'utf-8');
-    return JSON.parse(raw).mode ?? 'safe';
+    return JSON.parse(raw).mode ?? 'balanced';
   } catch {
-    return 'safe';
+    return 'balanced';
   }
 }
 

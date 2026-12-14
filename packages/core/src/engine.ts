@@ -259,6 +259,29 @@ Reference: ${uri}`;
     }
 
     const runner = detectTestRunner(item.content);
+    const hasTestMarkers =
+      runner !== 'generic' ||
+      /\b(?:\d+\s+(?:passed|failed|skipped|tests?)|test\s+suites?:|assert(?:ion)?\s+error)\b/i.test(
+        item.content
+      ) ||
+      /(?:^|\n)\s*(?:PASS|FAIL)\s+\S+/.test(item.content);
+
+    if (!hasTestMarkers) {
+      const logResult = compressLogOutput(item.content);
+      const entry = await this.cache.store('output', item.content, {
+        lines: logResult.totalLines,
+        format: 'terminal_log',
+      });
+      const uri = this.cache.makeUri('output', entry.id);
+      return {
+        content: `[TERMINAL OUTPUT — ${logResult.totalLines}→${logResult.keptLines} lines]\nFull output stored locally: ${uri}\n\n${logResult.compressed}`,
+        optimized: true,
+        strategy: 'terminal_log',
+        recallUri: uri,
+        safetyConfidence: 0.85,
+      };
+    }
+
     const summary = summarizeByRunner(item.content);
     const entry = await this.cache.store('output', item.content, {
       lines: summary.lineCount,
@@ -390,12 +413,24 @@ export function detectContextType(
 ): ContextItemType {
   const lower = toolName.toLowerCase();
 
-  if (lower.includes('read') && metadata?.path) return 'file_read';
+  const hasPath = Boolean(metadata?.path ?? metadata?.file_path);
+
+  if ((lower.includes('read') || lower === 'view_file' || lower === 'cat') && (hasPath || content.split('\n').length > 20)) {
+    return 'file_read';
+  }
   if (lower.includes('write') || lower.includes('edit')) return 'edited_file';
-  if (lower.includes('shell') || lower.includes('terminal') || lower.includes('bash'))
+  if (
+    lower.includes('shell') ||
+    lower.includes('terminal') ||
+    lower.includes('bash') ||
+    lower.includes('exec_command') ||
+    lower.includes('run_command')
+  ) {
     return 'terminal_output';
-  if (lower.includes('glob') || lower.includes('list') || lower.includes('find'))
+  }
+  if (lower.includes('glob') || lower.includes('list') || lower.includes('find_by_name')) {
     return 'directory_listing';
+  }
   if (lower.includes('grep') || lower.includes('search')) return 'tool_output';
   if (lower.includes('diff')) return 'git_diff';
 

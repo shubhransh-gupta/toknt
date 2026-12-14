@@ -19,8 +19,10 @@ export async function installCommand(): Promise<void> {
   }
 
   if (installed.length === 0) {
-    console.log('\nNo supported agents detected.');
-    console.log('Install Claude Code, Cursor, or Codex first.\n');
+    console.log('\nNo supported agents detected (Claude Code, Cursor, Codex, Windsurf, Antigravity).');
+    console.log('You can still use Tokn\'t right now via:');
+    console.log('  toknt verify           # self-test local proxy & compression');
+    console.log('  toknt proxy            # local Anthropic/OpenAI HTTP proxy\n');
     return;
   }
 
@@ -48,9 +50,18 @@ export async function installAgentCommand(agent: string): Promise<void> {
   const cache = getCache();
   await cache.ensureDirs();
   const config = await cache.getConfig();
-  await cache.saveConfig({
-    integrations: { ...config.integrations, [agent === 'all' ? 'cursor' : agent]: true },
-  });
+  const updatedIntegrations =
+    agent === 'all'
+      ? {
+          ...config.integrations,
+          claude: true,
+          cursor: true,
+          codex: true,
+          windsurf: true,
+          antigravity: true,
+        }
+      : { ...config.integrations, [agent]: true };
+  await cache.saveConfig({ integrations: updatedIntegrations });
   console.log(`\n✓ Tokn\'t installed for ${agent}.\n`);
 }
 

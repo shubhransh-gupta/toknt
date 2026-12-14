@@ -14,8 +14,27 @@ export function parseDirectoryPaths(paths: string[]): DirectorySummary {
   const dirCounts = new Map<string, number>();
   let totalFiles = 0;
 
-  for (const rawPath of paths) {
-    const path = rawPath.replace(/^\.\//, '').trim();
+  const cleaned = paths.map((p) => p.trim()).filter(Boolean);
+  let commonPrefix = '';
+  if (cleaned.length > 1 && cleaned.every((p) => p.startsWith('/'))) {
+    const segs = cleaned[0].split('/').filter(Boolean);
+    let shared = 0;
+    for (let i = 0; i < segs.length - 1; i++) {
+      const candidate = '/' + segs.slice(0, i + 1).join('/') + '/';
+      if (cleaned.every((p) => p.startsWith(candidate))) {
+        shared = i + 1;
+      } else {
+        break;
+      }
+    }
+    if (shared > 0) {
+      commonPrefix = '/' + segs.slice(0, shared).join('/') + '/';
+    }
+  }
+
+  for (const rawPath of cleaned) {
+    let path = commonPrefix && rawPath.startsWith(commonPrefix) ? rawPath.slice(commonPrefix.length) : rawPath;
+    path = path.replace(/^\.\//, '').replace(/^\/+/, '');
     if (!path) continue;
     totalFiles++;
 
