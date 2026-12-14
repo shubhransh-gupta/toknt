@@ -19,8 +19,10 @@ export async function installCommand(): Promise<void> {
   }
 
   if (installed.length === 0) {
-    console.log('\nNo supported agents detected.');
-    console.log('Install Claude Code, Cursor, or Codex first.\n');
+    console.log('\nNo supported agents detected (Claude Code, Cursor, Codex, Windsurf, Antigravity).');
+    console.log('You can still use Tokn\'t right now via:');
+    console.log('  toknt verify           # self-test local proxy & compression');
+    console.log('  toknt proxy            # local Anthropic/OpenAI HTTP proxy\n');
     return;
   }
 
@@ -48,9 +50,18 @@ export async function installAgentCommand(agent: string): Promise<void> {
   const cache = getCache();
   await cache.ensureDirs();
   const config = await cache.getConfig();
-  await cache.saveConfig({
-    integrations: { ...config.integrations, [agent === 'all' ? 'cursor' : agent]: true },
-  });
+  const updatedIntegrations =
+    agent === 'all'
+      ? {
+          ...config.integrations,
+          claude: true,
+          cursor: true,
+          codex: true,
+          windsurf: true,
+          antigravity: true,
+        }
+      : { ...config.integrations, [agent]: true };
+  await cache.saveConfig({ integrations: updatedIntegrations });
   console.log(`\n✓ Tokn\'t installed for ${agent}.\n`);
 }
 
@@ -131,6 +142,8 @@ function getHookDir(agent: string): string {
       return join(homedir(), '.codex', 'toknt');
     case 'windsurf':
       return join(homedir(), '.windsurf', 'toknt');
+    case 'antigravity':
+      return join(homedir(), '.gemini', 'antigravity', 'toknt');
     default:
       return join(homedir(), '.toknt', agent);
   }
@@ -138,6 +151,15 @@ function getHookDir(agent: string): string {
 
 export async function isInstalled(agent: string): Promise<boolean> {
   try {
+    if (agent === 'windsurf') {
+      try {
+        await readFile(join(homedir(), '.windsurf', 'toknt', 'toknt.json'), 'utf-8');
+        return true;
+      } catch {
+        await readFile(join(homedir(), '.codeium', 'windsurf', 'toknt', 'toknt.json'), 'utf-8');
+        return true;
+      }
+    }
     await readFile(join(getHookDir(agent), 'toknt.json'), 'utf-8');
     if (agent === 'cursor') {
       const hooks = await readFile(join(homedir(), '.cursor', 'hooks.json'), 'utf-8');

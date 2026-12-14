@@ -15,6 +15,8 @@ const CODE_SIGNATURE_RE =
 
 const IMPORT_RE = /^\s*(?:import\s+|from\s+\S+\s+import\s+|use\s+\S+;|package\s+\S+|#include\s+)/;
 
+const LINE_PREFIX_RE = /^\s*\d+(?:→|\|\s?)/;
+
 export function compressCodeSkeleton(
   content: string,
   maxFallbackHead = 40,
@@ -34,7 +36,8 @@ export function compressCodeSkeleton(
   const signatures: string[] = [];
 
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
+    const rawLine = lines[i];
+    const line = rawLine.replace(LINE_PREFIX_RE, '');
     const lineNum = i + 1;
     if (IMPORT_RE.test(line)) {
       imports.push(`L${lineNum}: ${line.trimEnd()}`);

@@ -63,19 +63,21 @@ Not another token counter — a performance layer between your agent and the mod
 
 Six steps. Local-only. No API keys.
 
-### 1. Install Tokn't
+### 1. Install Tokn't globally
 
 ```bash
 git clone https://github.com/shubhransh-gupta/toknt.git
 cd toknt && npm install && npm run build
+npm link -w toknt          # makes `toknt` available in any project directory
+toknt verify               # instant end-to-end self-test on your machine
 ```
 
 ### 2. Connect your agent (Hooks + MCP)
 
 ```bash
-npx toknt install claude      # or cursor, antigravity, codex, windsurf, all
-npx toknt config set mode balanced
-npx toknt index .             # build local AST-lite codebase knowledge graph
+toknt install claude       # or cursor, antigravity, codex, windsurf, all
+cd /path/to/your-project
+toknt index .              # build local AST-lite codebase knowledge graph
 ```
 
 ### 3. Run with real-time HTTP proxy compression (Recommended)
@@ -84,11 +86,11 @@ Intercepts Anthropic (`/v1/messages`) and OpenAI (`/v1/chat/completions`, `/v1/r
 
 ```bash
 # Option A: Wrap any CLI agent directly (prints verified savings on exit)
-npx toknt wrap -- claude
-npx toknt wrap -- codex
+toknt wrap -- claude
+toknt wrap -- codex
 
 # Option B: Run persistent local proxy
-npx toknt proxy --port 8787
+toknt proxy --port 8787
 export ANTHROPIC_BASE_URL=http://127.0.0.1:8787
 export OPENAI_BASE_URL=http://127.0.0.1:8787/v1
 ```
@@ -96,8 +98,14 @@ export OPENAI_BASE_URL=http://127.0.0.1:8787/v1
 ### 4. View real-time telemetry
 
 ```bash
-npx toknt stats
-npx toknt dashboard           # live Observatory at http://127.0.0.1:4173
+toknt stats
+toknt dashboard            # live Observatory at http://127.0.0.1:4173
+```
+
+### 5. Iterative task completion (optional)
+
+```bash
+toknt loop "Fix failing auth tests" --verify "npm test"
 ```
 
 ### 6. Recall when needed

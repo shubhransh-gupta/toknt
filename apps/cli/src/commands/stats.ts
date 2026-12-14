@@ -9,13 +9,13 @@ function printStats(
   recent: Awaited<ReturnType<StatsStore['recentActivity']>>,
   meta?: { refreshedAt: Date; reason: string }
 ): void {
-  console.log("Tokn't live savings (Cursor Agent)\n");
+  console.log("Tokn't live savings (Proxy · Hooks · MCP)\n");
   console.log(`  Delivered saved:   ${formatTokenCount(stats.savedTokens)} (${stats.reductionPercent}%)`);
   console.log(`  Delivered comps:   ${stats.compressedOutputs}`);
   console.log(`  Tool calls seen:   ${stats.toolCallsTracked}`);
   console.log(`  Tokens scanned:    ${formatTokenCount(stats.tokensScanned ?? 0)}`);
   console.log(
-    `  Opportunity:       ${formatTokenCount(stats.opportunitySavedTokens)} detected (not deliverable via Cursor hooks)`
+    `  Opportunity:       ${formatTokenCount(stats.opportunitySavedTokens)} detected (non-rewritable hooks; use toknt proxy/wrap to deliver)`
   );
   if (stats.lastTool) {
     console.log(
@@ -34,8 +34,8 @@ function printStats(
     }
     console.log();
   }
-  console.log('  Delivered = model actually got less context (Shell wrap / MCP).');
-  console.log('  Opportunity = waste Tokn\'t saw on Read/etc. (Cursor cannot strip those yet).');
+  console.log('  Delivered = model actually got less context (Proxy / Shell wrap / MCP).');
+  console.log('  Opportunity = waste observed on non-rewritable hooks (route via `toknt proxy` or `toknt wrap` to strip).');
   console.log('  Live view: toknt stats --watch   ·   Reset: toknt stats --reset');
   if (meta) {
     console.log(`\n  Watching ~/.toknt — ${meta.refreshedAt.toLocaleTimeString()} · ${meta.reason} (Ctrl+C to stop)`);

@@ -35,39 +35,43 @@ export async function doctorCommand(): Promise<void> {
 
   const agents = await detectAgents();
   for (const agent of agents) {
+    if (!agent.installed) continue;
     const tokntOk = await isInstalled(agent.id);
     checks.push({
       name: `${agent.name} integration`,
       ok: tokntOk,
-      detail: tokntOk ? 'Active' : agent.installed ? 'Agent found, Tokn\'t not installed' : 'Not found',
+      detail: tokntOk ? 'Active' : `Agent found — run toknt install ${agent.id}`,
     });
   }
 
-  try {
-    const hooksRaw = await readFile(join(homedir(), '.cursor', 'hooks.json'), 'utf-8');
-    const wired = hooksRaw.includes('toknt-') || hooksRaw.includes('toknt/hooks');
-    checks.push({
-      name: 'Cursor hooks.json',
-      ok: wired,
-      detail: wired ? 'Tokn\'t hooks registered' : 'Missing Tokn\'t hook entries',
-    });
-  } catch {
-    checks.push({
-      name: 'Cursor hooks.json',
-      ok: false,
-      detail: 'Not found — run toknt install cursor',
-    });
-  }
+  const cursorInstalled = agents.find((a) => a.id === 'cursor')?.installed ?? false;
+  if (cursorInstalled) {
+    try {
+      const hooksRaw = await readFile(join(homedir(), '.cursor', 'hooks.json'), 'utf-8');
+      const wired = hooksRaw.includes('toknt-') || hooksRaw.includes('toknt/hooks');
+      checks.push({
+        name: 'Cursor hooks.json',
+        ok: wired,
+        detail: wired ? 'Tokn\'t hooks registered' : 'Missing Tokn\'t hook entries',
+      });
+    } catch {
+      checks.push({
+        name: 'Cursor hooks.json',
+        ok: false,
+        detail: 'Not found — run toknt install cursor',
+      });
+    }
 
-  try {
-    await access(join(homedir(), '.cursor', 'plugins', 'toknt', 'toknt-plugin.json'));
-    checks.push({ name: 'Cursor plugin', ok: true, detail: '~/.cursor/plugins/toknt' });
-  } catch {
-    checks.push({
-      name: 'Cursor plugin',
-      ok: false,
-      detail: 'Not found — run toknt install cursor',
-    });
+    try {
+      await access(join(homedir(), '.cursor', 'plugins', 'toknt', 'toknt-plugin.json'));
+      checks.push({ name: 'Cursor plugin', ok: true, detail: '~/.cursor/plugins/toknt' });
+    } catch {
+      checks.push({
+        name: 'Cursor plugin',
+        ok: false,
+        detail: 'Not found — run toknt install cursor',
+      });
+    }
   }
 
   const config = await cache.getConfig();

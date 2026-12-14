@@ -242,31 +242,61 @@ export async function optimizeOpenAIPayload(
   }
 
   if (Array.isArray(payload.input)) {
-    const clonedInput = await Promise.all(
-      payload.input.map(async (item) => {
-        if (!item || typeof item !== 'object') return item;
-        const it = item as Record<string, unknown>;
-        if (it.type !== 'function_call_output' || typeof it.output !== 'string') return item;
-
-        const orig = estimateTokens(it.output).tokens;
-        originalTokens += orig;
-        const ctxType = detectContextType('tool_output', it.output);
-        const res = await engine.processContextItem({
-          id: `proxy-${String(it.call_id ?? Date.now())}`,
-          type: ctxType,
-          content: it.output,
-          toolName: 'function_call_output',
-        });
-        const opt = estimateTokens(res.content).tokens;
-        optimizedTokens += opt;
-        if (res.optimized) {
-          compressedItems += 1;
-          if (res.strategy) strategies.add(res.strategy);
-          return { ...it, output: res.content };
+    const fnCallMap = new Map<string, ToolUseMeta>();
+    for (const item of payload.input) {
+      if (!item || typeof item !== 'object') continue;
+      const it = item as Record<string, unknown>;
+      if (it.type === 'function_call' && typeof it.call_id === 'string' && typeof it.name === 'string') {
+        let parsedArgs: unknown;
+        if (typeof it.arguments === 'string') {
+          try {
+            parsedArgs = JSON.parse(it.arguments);
+          } catch {
+            // ignore
+          }
         }
-        return item;
-      })
-    );
+        fnCallMap.set(it.call_id, {
+          name: it.name,
+          path: extractPathFromInput(parsedArgs),
+        });
+      }
+    }
+
+    const clonedInput: unknown[] = [];
+    for (const item of payload.input) {
+      if (!item || typeof item !== 'object') {
+        clonedInput.push(item);
+        continue;
+      }
+      const it = item as Record<string, unknown>;
+      if (it.type !== 'function_call_output' || typeof it.output !== 'string') {
+        clonedInput.push(item);
+        continue;
+      }
+
+      const callId = typeof it.call_id === 'string' ? it.call_id : '';
+      const meta = fnCallMap.get(callId) ?? { name: 'function_call_output' };
+
+      const orig = estimateTokens(it.output).tokens;
+      originalTokens += orig;
+      const ctxType = detectContextType(meta.name, it.output, meta.path ? { path: meta.path } : undefined);
+      const res = await engine.processContextItem({
+        id: `proxy-${callId || Date.now()}`,
+        type: ctxType,
+        content: it.output,
+        path: meta.path,
+        toolName: meta.name,
+      });
+      const opt = estimateTokens(res.content).tokens;
+      optimizedTokens += opt;
+      if (res.optimized) {
+        compressedItems += 1;
+        if (res.strategy) strategies.add(res.strategy);
+        clonedInput.push({ ...it, output: res.content });
+      } else {
+        clonedInput.push(item);
+      }
+    }
 
     return {
       body: { ...payload, input: clonedInput },
