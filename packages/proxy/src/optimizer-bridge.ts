@@ -1,5 +1,9 @@
 import { TokntEngine, detectContextType } from '@toknt/core';
 import { estimateTokens } from '@toknt/tokenizer';
+import {
+  findLastCacheControlIndex,
+  smartCompressMessageText,
+} from './llm-optimizer.js';
 
 export interface PayloadOptimizationSummary {
   body: unknown;
@@ -54,14 +58,46 @@ export async function optimizeAnthropicPayload(
   let optimizedTokens = 0;
   let compressedItems = 0;
   const strategies = new Set<string>();
+  const seenHashes = new Map<string, string>();
+  const lastCacheIdx = findLastCacheControlIndex(payload.messages);
+  const recentCutoff = Math.max(0, payload.messages.length - 2);
 
   const clonedMessages: unknown[] = [];
-  for (const msg of payload.messages) {
+  for (let msgIdx = 0; msgIdx < payload.messages.length; msgIdx++) {
+    const msg = payload.messages[msgIdx];
     if (!msg || typeof msg !== 'object') {
       clonedMessages.push(msg);
       continue;
     }
     const m = msg as Record<string, unknown>;
+    const role = typeof m.role === 'string' ? m.role : 'user';
+    const isProtectedByCache = msgIdx <= lastCacheIdx;
+    const isOlderTurn = msgIdx < recentCutoff && !isProtectedByCache;
+
+    if (typeof m.content === 'string') {
+      const orig = estimateTokens(m.content).tokens;
+      originalTokens += orig;
+      if (!isProtectedByCache) {
+        const smart = await smartCompressMessageText(m.content, {
+          engine,
+          seenHashes,
+          isOlderTurn,
+          role,
+        });
+        optimizedTokens += estimateTokens(smart.text).tokens;
+        if (smart.changed) {
+          compressedItems += 1;
+          if (smart.strategy) strategies.add(smart.strategy);
+          clonedMessages.push({ ...m, content: smart.text });
+          continue;
+        }
+      } else {
+        optimizedTokens += orig;
+      }
+      clonedMessages.push(msg);
+      continue;
+    }
+
     if (!Array.isArray(m.content)) {
       clonedMessages.push(msg);
       continue;
@@ -74,6 +110,30 @@ export async function optimizeAnthropicPayload(
         continue;
       }
       const b = block as Record<string, unknown>;
+      if (b.type === 'text' && typeof b.text === 'string' && !('cache_control' in b)) {
+        const orig = estimateTokens(b.text).tokens;
+        originalTokens += orig;
+        if (!isProtectedByCache) {
+          const smart = await smartCompressMessageText(b.text, {
+            engine,
+            seenHashes,
+            isOlderTurn,
+            role,
+          });
+          optimizedTokens += estimateTokens(smart.text).tokens;
+          if (smart.changed) {
+            compressedItems += 1;
+            if (smart.strategy) strategies.add(smart.strategy);
+            newContent.push({ ...b, text: smart.text });
+            continue;
+          }
+        } else {
+          optimizedTokens += orig;
+        }
+        newContent.push(block);
+        continue;
+      }
+
       if (b.type !== 'tool_result') {
         newContent.push(block);
         continue;
@@ -195,14 +255,42 @@ export async function optimizeOpenAIPayload(
       }
     }
 
+    const seenHashes = new Map<string, string>();
+    const recentCutoff = Math.max(0, payload.messages.length - 2);
     const clonedMessages: unknown[] = [];
-    for (const msg of payload.messages) {
+    for (let msgIdx = 0; msgIdx < payload.messages.length; msgIdx++) {
+      const msg = payload.messages[msgIdx];
       if (!msg || typeof msg !== 'object') {
         clonedMessages.push(msg);
         continue;
       }
       const m = msg as Record<string, unknown>;
-      if (m.role !== 'tool' || typeof m.content !== 'string') {
+      const role = typeof m.role === 'string' ? m.role : 'user';
+      const isOlderTurn = msgIdx < recentCutoff;
+
+      if (m.role !== 'tool') {
+        if (typeof m.content === 'string') {
+          const orig = estimateTokens(m.content).tokens;
+          originalTokens += orig;
+          const smart = await smartCompressMessageText(m.content, {
+            engine,
+            seenHashes,
+            isOlderTurn,
+            role,
+          });
+          optimizedTokens += estimateTokens(smart.text).tokens;
+          if (smart.changed) {
+            compressedItems += 1;
+            if (smart.strategy) strategies.add(smart.strategy);
+            clonedMessages.push({ ...m, content: smart.text });
+            continue;
+          }
+        }
+        clonedMessages.push(msg);
+        continue;
+      }
+
+      if (typeof m.content !== 'string') {
         clonedMessages.push(msg);
         continue;
       }

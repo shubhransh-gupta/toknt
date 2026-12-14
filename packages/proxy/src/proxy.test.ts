@@ -176,4 +176,64 @@ describe('@toknt/proxy', () => {
     expect(forwarded.messages[3].content).toContain('[UNCHANGED FILE]');
     expect(forwarded.messages[3].content).toContain('toknt://file/');
   });
+
+  it('compacts older LLM conversation turns while preserving cache_control prefix and latest turns', async () => {
+    const tmpBase = await mkdtemp(join(tmpdir(), 'toknt-proxy-llm-'));
+    cleanups.push(() => rm(tmpBase, { recursive: true, force: true }));
+
+    const receivedBodies: unknown[] = [];
+    const upstream = http.createServer((req, res) => {
+      const chunks: Buffer[] = [];
+      req.on('data', (c: Buffer) => chunks.push(c));
+      req.on('end', () => {
+        receivedBodies.push(JSON.parse(Buffer.concat(chunks).toString('utf-8')));
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ id: 'msg_2', usage: { input_tokens: 210, output_tokens: 20 } }));
+      });
+    });
+
+    await new Promise<void>((r) => upstream.listen(0, '127.0.0.1', r));
+    cleanups.push(() => {
+      upstream.closeAllConnections?.();
+      return new Promise<void>((r) => upstream.close(() => r()));
+    });
+    const upstreamPort = (upstream.address() as AddressInfo).port;
+
+    const proxy = await startTokntProxy({
+      port: 0,
+      mode: 'balanced',
+      baseDir: tmpBase,
+      anthropicTarget: `http://127.0.0.1:${upstreamPort}`,
+    });
+    cleanups.push(() => proxy.close());
+
+    const longOldLog = Array.from({ length: 70 }, (_, i) => `2026-12-14T10:00:00Z INFO Step ${i} completed`).join('\n');
+    const cachedBlockText = 'CACHED_PREFIX '.repeat(80);
+
+    const payload = {
+      model: 'claude-sonnet-4-5',
+      messages: [
+        { role: 'user', content: [{ type: 'text', text: cachedBlockText, cache_control: { type: 'ephemeral' } }] },
+        { role: 'assistant', content: longOldLog },
+        { role: 'user', content: 'Now check the latest status' },
+        { role: 'assistant', content: 'Checking latest status.' },
+        { role: 'user', content: 'Please fix the bug in auth.ts' },
+      ],
+    };
+
+    const resp = await fetch(`${proxy.url}/v1/messages`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': 'sk-ant-test' },
+      body: JSON.stringify(payload),
+    });
+
+    expect(resp.status).toBe(200);
+    const forwarded = receivedBodies[0] as { messages: Array<{ role: string; content: unknown }> };
+    // Prefix with cache_control must remain 100% intact
+    expect((forwarded.messages[0].content as Array<{ text: string }>)[0].text).toBe(cachedBlockText);
+    // Older turn after cache_control must be compacted
+    expect(String(forwarded.messages[1].content)).toContain('[COMPACTED OLDER TURN');
+    // Latest turn must remain verbatim
+    expect(forwarded.messages[4].content).toBe('Please fix the bug in auth.ts');
+  });
 });
