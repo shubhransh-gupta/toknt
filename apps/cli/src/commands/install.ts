@@ -142,6 +142,8 @@ function getHookDir(agent: string): string {
       return join(homedir(), '.codex', 'toknt');
     case 'windsurf':
       return join(homedir(), '.windsurf', 'toknt');
+    case 'antigravity':
+      return join(homedir(), '.gemini', 'antigravity', 'toknt');
     default:
       return join(homedir(), '.toknt', agent);
   }
@@ -149,6 +151,15 @@ function getHookDir(agent: string): string {
 
 export async function isInstalled(agent: string): Promise<boolean> {
   try {
+    if (agent === 'windsurf') {
+      try {
+        await readFile(join(homedir(), '.windsurf', 'toknt', 'toknt.json'), 'utf-8');
+        return true;
+      } catch {
+        await readFile(join(homedir(), '.codeium', 'windsurf', 'toknt', 'toknt.json'), 'utf-8');
+        return true;
+      }
+    }
     await readFile(join(getHookDir(agent), 'toknt.json'), 'utf-8');
     if (agent === 'cursor') {
       const hooks = await readFile(join(homedir(), '.cursor', 'hooks.json'), 'utf-8');

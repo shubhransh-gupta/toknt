@@ -1,28 +1,28 @@
-import { rm } from 'node:fs/promises';
-import { join } from 'node:path';
-import { homedir } from 'node:os';
+import { AntigravityAdapter } from '@toknt/integration-antigravity';
+import { ClaudeAdapter } from '@toknt/integration-claude';
+import { CodexAdapter } from '@toknt/integration-codex';
 import { CursorAdapter } from '@toknt/integration-cursor';
+import { WindsurfAdapter } from '@toknt/integration-windsurf';
 import { printBanner, getCache } from '../utils.js';
 
 export async function uninstallCommand(): Promise<void> {
   printBanner();
   console.log('Removing Tokn\'t integrations...\n');
 
-  try {
-    await new CursorAdapter().uninstall();
-    console.log('  ✓ Removed cursor integration (hooks + plugin)');
-  } catch {
-    console.log('  - cursor integration not found');
-  }
+  const adapters = [
+    { name: 'cursor', instance: new CursorAdapter() },
+    { name: 'claude', instance: new ClaudeAdapter() },
+    { name: 'codex', instance: new CodexAdapter() },
+    { name: 'windsurf', instance: new WindsurfAdapter() },
+    { name: 'antigravity', instance: new AntigravityAdapter() },
+  ];
 
-  const agents = ['claude', 'codex', 'windsurf'];
-  for (const agent of agents) {
-    const hookDir = join(homedir(), `.${agent}`, 'toknt');
+  for (const { name, instance } of adapters) {
     try {
-      await rm(hookDir, { recursive: true, force: true });
-      console.log(`  ✓ Removed ${agent} integration`);
+      await instance.uninstall();
+      console.log(`  ✓ Removed ${name} integration`);
     } catch {
-      console.log(`  - ${agent} integration not found`);
+      console.log(`  - ${name} integration not found`);
     }
   }
 
