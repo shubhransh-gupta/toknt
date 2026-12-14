@@ -11,10 +11,11 @@ import { ShareCard } from './components/ShareCard';
 import { PrivacyBanner } from './components/PrivacyBanner';
 import { HonestSummary } from './components/HonestSummary';
 import { DemoSection } from './components/DemoSection';
-import { StarBanner } from './components/StarBanner';
 import { SetupGuide } from './components/SetupGuide';
 import { SessionImport } from './components/SessionImport';
 import { LiveTelemetry } from './components/LiveTelemetry';
+import { Navbar } from './components/Navbar';
+import { EcosystemMatrix } from './components/EcosystemMatrix';
 
 export default function App() {
   const [results, setResults] = useState<BenchmarkResult[]>(BENCHMARK_RESULTS);
@@ -53,14 +54,15 @@ export default function App() {
 
   return (
     <div className="app">
-      <StarBanner />
+      <Navbar />
       <Hero
         onRunBenchmark={() => scrollTo('honest-summary')}
         onExplore={() => scrollTo('setup')}
       />
 
-      <SetupGuide />
       <LiveTelemetry />
+      <EcosystemMatrix />
+      <SetupGuide />
       <PrivacyBanner />
       <HonestSummary />
 
