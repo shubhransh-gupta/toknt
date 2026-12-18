@@ -42,7 +42,7 @@ npm run audit:live -- --input-dir benchmarks/samples/
 
 Output: `benchmarks/results/live-session-audit.json`
 
-Import that file in the [Observatory](https://shubhransh-gupta.github.io/toknt/) session audit section.
+Import that file in the [Observatory](https://yajur-veda.github.io/toknt/) session audit section.
 
 ## CLI benchmark
 

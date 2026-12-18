@@ -1,11 +1,11 @@
 # Contributing to Tokn't
 
-Thanks for helping make AI coding agents less wasteful. **Small PRs welcome. No need to ask permission on [good first issues](https://github.com/shubhransh-gupta/toknt/labels/good%20first%20issue).**
+Thanks for helping make AI coding agents less wasteful. **Small PRs welcome. No need to ask permission on [good first issues](https://github.com/Yajur-Veda/toknt/labels/good%20first%20issue).**
 
 ## Quick start
 
 ```bash
-git clone https://github.com/shubhransh-gupta/toknt.git
+git clone https://github.com/Yajur-Veda/toknt.git
 cd toknt
 npm install
 npm test
@@ -16,15 +16,15 @@ npm run build
 
 | Difficulty | Task | Issue |
 |------------|------|-------|
-| 🟢 Easy | Add Go test output parser | Done ([#12](https://github.com/shubhransh-gupta/toknt/issues/12)) |
-| 🟢 Easy | Add Rust cargo test parser | Done ([#13](https://github.com/shubhransh-gupta/toknt/issues/13)) |
-| 🟢 Easy | Add Java/Maven test parser | Done ([#14](https://github.com/shubhransh-gupta/toknt/issues/14)) |
-| 🟡 Medium | MCP server (recall + stats + compress) | Done ([#15](https://github.com/shubhransh-gupta/toknt/issues/15), [#26](https://github.com/shubhransh-gupta/toknt/issues/26)) |
-| 🟡 Medium | VS Code extension | Done ([#16](https://github.com/shubhransh-gupta/toknt/issues/16)) |
-| 🟡 Medium | Observatory session import | Done ([#17](https://github.com/shubhransh-gupta/toknt/issues/17)) |
-| 🔴 Hard | Real agent session benchmarks | Done ([#18](https://github.com/shubhransh-gupta/toknt/issues/18)) |
+| 🟢 Easy | Add Go test output parser | Done ([#12](https://github.com/Yajur-Veda/toknt/issues/12)) |
+| 🟢 Easy | Add Rust cargo test parser | Done ([#13](https://github.com/Yajur-Veda/toknt/issues/13)) |
+| 🟢 Easy | Add Java/Maven test parser | Done ([#14](https://github.com/Yajur-Veda/toknt/issues/14)) |
+| 🟡 Medium | MCP server (recall + stats + compress) | Done ([#15](https://github.com/Yajur-Veda/toknt/issues/15), [#26](https://github.com/Yajur-Veda/toknt/issues/26)) |
+| 🟡 Medium | VS Code extension | Done ([#16](https://github.com/Yajur-Veda/toknt/issues/16)) |
+| 🟡 Medium | Observatory session import | Done ([#17](https://github.com/Yajur-Veda/toknt/issues/17)) |
+| 🔴 Hard | Real agent session benchmarks | Done ([#18](https://github.com/Yajur-Veda/toknt/issues/18)) |
 
-Full list: [ROADMAP.md](./ROADMAP.md) · [open issues](https://github.com/shubhransh-gupta/toknt/issues)
+Full list: [ROADMAP.md](./ROADMAP.md) · [open issues](https://github.com/Yajur-Veda/toknt/issues)
 
 ## Development workflow
 
@@ -82,6 +82,6 @@ bash scripts/publish.sh
 Install globally after publish: `npx toknt install`
 
 
-- [Discussions](https://github.com/shubhransh-gupta/toknt/discussions) — questions & ideas
+- [Discussions](https://github.com/Yajur-Veda/toknt/discussions) — questions & ideas
 - [LAUNCH.md](./LAUNCH.md) — help spread the word
 - [Code of Conduct](./CODE_OF_CONDUCT.md)

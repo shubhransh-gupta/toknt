@@ -10,14 +10,14 @@
 
 <br/>
 
-[![GitHub stars](https://img.shields.io/github/stars/shubhransh-gupta/toknt?style=flat-square&logo=github&color=22c55e)](https://github.com/shubhransh-gupta/toknt/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/Yajur-Veda/toknt?style=flat-square&logo=github&color=22c55e)](https://github.com/Yajur-Veda/toknt/stargazers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
-[![CI](https://img.shields.io/github/actions/workflow/status/shubhransh-gupta/toknt/ci.yml?style=flat-square&logo=githubactions&label=CI)](https://github.com/shubhransh-gupta/toknt/actions)
-[![Observatory](https://img.shields.io/badge/Observatory-live-22c55e?style=flat-square)](https://shubhransh-gupta.github.io/toknt/)
+[![CI](https://img.shields.io/github/actions/workflow/status/Yajur-Veda/toknt/ci.yml?style=flat-square&logo=githubactions&label=CI)](https://github.com/Yajur-Veda/toknt/actions)
+[![Observatory](https://img.shields.io/badge/Observatory-live-22c55e?style=flat-square)](https://yajur-veda.github.io/toknt/)
 
 <br/>
 
-[Observatory](https://shubhransh-gupta.github.io/toknt/) · [Setup guide](docs/reduce-token-cost.md) · [Getting started](docs/getting-started.md) · [Contributing](CONTRIBUTING.md)
+[Observatory](https://yajur-veda.github.io/toknt/) · [Setup guide](docs/reduce-token-cost.md) · [Getting started](docs/getting-started.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
@@ -66,7 +66,7 @@ Six steps. Local-only. No API keys.
 ### 1. Install Tokn't globally
 
 ```bash
-git clone https://github.com/shubhransh-gupta/toknt.git
+git clone https://github.com/Yajur-Veda/toknt.git
 cd toknt && npm install && npm run build
 npm link -w toknt          # makes `toknt` available in any project directory
 toknt verify               # instant end-to-end self-test on your machine
@@ -135,7 +135,7 @@ Restart your agent after changing mode. [Full guide →](docs/reduce-token-cost.
 ## Quick install
 
 ```bash
-git clone https://github.com/shubhransh-gupta/toknt.git
+git clone https://github.com/Yajur-Veda/toknt.git
 cd toknt && npm install && npm run build
 npx toknt install
 npx toknt config set mode balanced
@@ -231,13 +231,13 @@ toknt doctor
 
 ## Contributing
 
-Pick an [open issue](https://github.com/shubhransh-gupta/toknt/issues) or see [CONTRIBUTING.md](CONTRIBUTING.md).
+Pick an [open issue](https://github.com/Yajur-Veda/toknt/issues) or see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 | Area | Good first tasks |
 |:-----|:-----------------|
-| `packages/optimizer` | Go, Rust, Java test output parsers ([#12](https://github.com/shubhransh-gupta/toknt/issues/12)–[#14](https://github.com/shubhransh-gupta/toknt/issues/14)) |
-| `packages/core` | MCP server ([#15](https://github.com/shubhransh-gupta/toknt/issues/15)) |
-| `apps/observatory` | Session import ([#17](https://github.com/shubhransh-gupta/toknt/issues/17)) |
+| `packages/optimizer` | Go, Rust, Java test output parsers ([#12](https://github.com/Yajur-Veda/toknt/issues/12)–[#14](https://github.com/Yajur-Veda/toknt/issues/14)) |
+| `packages/core` | MCP server ([#15](https://github.com/Yajur-Veda/toknt/issues/15)) |
+| `apps/observatory` | Session import ([#17](https://github.com/Yajur-Veda/toknt/issues/17)) |
 
 `main` is protected — PRs required, CI must pass. See [.github/BRANCH_PROTECTION.md](.github/BRANCH_PROTECTION.md).
 
@@ -264,7 +264,7 @@ Pick an [open issue](https://github.com/shubhransh-gupta/toknt/issues) or see [C
 
 <br/>
 
-If Tokn't saves you tokens, **[star the repo](https://github.com/shubhransh-gupta/toknt/stargazers)** — it helps other builders find it.
+If Tokn't saves you tokens, **[star the repo](https://github.com/Yajur-Veda/toknt/stargazers)** — it helps other builders find it.
 
 <br/>
 

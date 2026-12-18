@@ -2,7 +2,7 @@
 
 Local-first token optimization for AI coding agents — view savings, recall compressed content, and switch optimization modes from VS Code, VSCodium, or any VS Code-compatible editor.
 
-Closes [#16](https://github.com/shubhransh-gupta/toknt/issues/16).
+Closes [#16](https://github.com/Yajur-Veda/toknt/issues/16).
 
 ## Features
 
@@ -16,7 +16,7 @@ Closes [#16](https://github.com/shubhransh-gupta/toknt/issues/16).
 Install the Tokn't CLI:
 
 ```bash
-git clone https://github.com/shubhransh-gupta/toknt.git
+git clone https://github.com/Yajur-Veda/toknt.git
 cd toknt && npm install && npm run build
 npm link -w toknt   # or: node apps/cli/dist/index.js
 ```

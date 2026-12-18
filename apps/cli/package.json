@@ -10,11 +10,11 @@
   "types": "./dist/index.d.ts",
   "repository": {
     "type": "git",
-    "url": "https://github.com/shubhransh-gupta/toknt.git"
+    "url": "https://github.com/Yajur-Veda/toknt.git"
   },
-  "homepage": "https://github.com/shubhransh-gupta/toknt#readme",
+  "homepage": "https://github.com/Yajur-Veda/toknt#readme",
   "bugs": {
-    "url": "https://github.com/shubhransh-gupta/toknt/issues"
+    "url": "https://github.com/Yajur-Veda/toknt/issues"
   },
   "publishConfig": {
     "access": "public"

@@ -57,4 +57,4 @@ See [PHASE2.md](./PHASE2.md) for the full Phase 2 plan.
 2. No issue yet? Open one describing your plan
 3. Small PRs merge fast — don't wait for permission on `good first issue` items
 
-Labels: [`good first issue`](https://github.com/shubhransh-gupta/toknt/labels/good%20first%20issue) · [`help wanted`](https://github.com/shubhransh-gupta/toknt/labels/help%20wanted) · [`bounty`](https://github.com/shubhransh-gupta/toknt/labels/bounty)
+Labels: [`good first issue`](https://github.com/Yajur-Veda/toknt/labels/good%20first%20issue) · [`help wanted`](https://github.com/Yajur-Veda/toknt/labels/help%20wanted) · [`bounty`](https://github.com/Yajur-Veda/toknt/labels/bounty)

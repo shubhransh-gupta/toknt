@@ -64,7 +64,7 @@ async function showStats(): Promise<void> {
       'Open Docs'
     ).then((choice) => {
       if (choice === 'Open Docs') {
-        void vscode.env.openExternal(vscode.Uri.parse('https://github.com/shubhransh-gupta/toknt#readme'));
+        void vscode.env.openExternal(vscode.Uri.parse('https://github.com/Yajur-Veda/toknt#readme'));
       }
     });
     return;

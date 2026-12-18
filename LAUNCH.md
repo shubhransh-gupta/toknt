@@ -2,8 +2,8 @@
 
 Copy-paste these to spread Tokn't. **Personalize the first line** — generic posts get ignored.
 
-Repo: **https://github.com/shubhransh-gupta/toknt**  
-Demo: **https://shubhransh-gupta.github.io/toknt/**
+Repo: **https://github.com/Yajur-Veda/toknt**  
+Demo: **https://yajur-veda.github.io/toknt/**
 
 ---
 
@@ -19,7 +19,7 @@ I built Tokn't — a local-first layer that deduplicates, compresses, and caches
 
 Tokens? Tokn't.
 
-⭐ github.com/shubhransh-gupta/toknt
+⭐ github.com/Yajur-Veda/toknt
 ```
 
 **Tweet 2 (proof)**
@@ -33,7 +33,7 @@ WITH Tokn't:    ~112K tokens
 
 Not a counter. An actual optimization layer.
 
-Demo: shubhransh-gupta.github.io/toknt
+Demo: yajur-veda.github.io/toknt
 Measured: 2000/2000 engine tests pass · see README
 ```
 
@@ -69,8 +69,8 @@ Tokn't sits between the agent and the model and actually reduces redundant conte
 
 It's local-first (nothing uploaded), deterministic (no extra LLM API key), and safety-first (never compresses diffs, errors, or secrets).
 
-Benchmark demo: https://shubhransh-gupta.github.io/toknt/
-Repo: https://github.com/shubhransh-gupta/toknt
+Benchmark demo: https://yajur-veda.github.io/toknt/
+Repo: https://github.com/Yajur-Veda/toknt
 
 Would love feedback on the architecture and benchmark methodology. Contributors welcome — good first issues labeled.
 ```
@@ -97,8 +97,8 @@ Features:
 - Works with Cursor, Claude Code, Codex
 - 100% local — no code leaves your machine
 
-Try the live demo: https://shubhransh-gupta.github.io/toknt/
-GitHub: https://github.com/shubhransh-gupta/toknt
+Try the live demo: https://yajur-veda.github.io/toknt/
+GitHub: https://github.com/Yajur-Veda/toknt
 
 Looking for contributors — especially test output parsers (Jest, pytest) and new agent adapters.
 ```
@@ -131,7 +131,7 @@ Tokn't is a local-first optimization layer for Cursor, Claude Code, and Codex. I
 Open source. MIT. No data leaves your machine.
 
 If you work with AI coding tools, I'd appreciate a star or a share:
-https://github.com/shubhransh-gupta/toknt
+https://github.com/Yajur-Veda/toknt
 
 Contributors welcome — link in repo.
 ```
@@ -149,8 +149,8 @@ Cuts redundant agent context (duplicate file reads, huge terminal output, direct
 
 Local-first · Cursor/Claude/Codex · MIT
 
-Demo: shubhransh-gupta.github.io/toknt
-Repo: github.com/shubhransh-gupta/toknt
+Demo: yajur-veda.github.io/toknt
+Repo: github.com/Yajur-Veda/toknt
 
 Stars help visibility — PRs help everyone.
 ```

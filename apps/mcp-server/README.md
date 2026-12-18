@@ -2,7 +2,7 @@
 
 Expose Tokn't recall, compression, stats, and config to any MCP client (Claude Desktop, Cursor, etc.).
 
-Closes [#15](https://github.com/shubhransh-gupta/toknt/issues/15) · [#26](https://github.com/shubhransh-gupta/toknt/issues/26).
+Closes [#15](https://github.com/Yajur-Veda/toknt/issues/15) · [#26](https://github.com/Yajur-Veda/toknt/issues/26).
 
 ## Tools
 

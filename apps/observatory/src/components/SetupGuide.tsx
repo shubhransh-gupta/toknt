@@ -11,7 +11,7 @@ export function SetupGuide() {
         <div className="grid-2">
           <div>
             <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>1. Install &amp; Verify Locally</h3>
-            <pre>{`git clone https://github.com/shubhransh-gupta/toknt.git
+            <pre>{`git clone https://github.com/Yajur-Veda/toknt.git
 cd toknt && npm install && npm run build
 npm link -w toknt
 toknt verify`}</pre>

@@ -11,7 +11,7 @@ Everything runs **locally** (`~/.toknt/`). Nothing is uploaded.
 **From source (recommended today):**
 
 ```bash
-git clone https://github.com/shubhransh-gupta/toknt.git
+git clone https://github.com/Yajur-Veda/toknt.git
 cd toknt
 npm install && npm run build
 ```
@@ -116,7 +116,7 @@ npx toknt benchmark --task fix-authentication --mode balanced
 npx toknt benchmark --export my-run.json
 ```
 
-Open the [Observatory](https://shubhransh-gupta.github.io/toknt/) and upload `my-run.json` to visualize savings.
+Open the [Observatory](https://yajur-veda.github.io/toknt/) and upload `my-run.json` to visualize savings.
 
 ---
 

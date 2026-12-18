@@ -3,7 +3,7 @@
 ## Install
 
 ```bash
-git clone https://github.com/shubhransh-gupta/toknt.git
+git clone https://github.com/Yajur-Veda/toknt.git
 cd toknt && npm install && npm run build
 npx toknt install
 ```

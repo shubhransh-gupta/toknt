@@ -46,7 +46,7 @@ export function Navbar() {
             Setup
           </a>
           <a
-            href="https://github.com/shubhransh-gupta/toknt"
+            href="https://github.com/Yajur-Veda/toknt"
             target="_blank"
             rel="noreferrer"
             className="btn btn-primary"
